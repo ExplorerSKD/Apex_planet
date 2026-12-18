@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intermediate HTML, CSS & JavaScript Project</title>
+
+    <!-- Load Tailwind CSS for responsive, modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Load Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Configure Tailwind font family and custom theme colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            indigo: '#667eea',
+                            purple: '#764ba2',
+                            pink: '#f093fb',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-50 via-purple-50 to-fuchsia-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-purple-200 selection:text-purple-900">
+
+    <!-- ===================================================================== -->
+    <!-- STEP 3A: RESPONSIVE NAVIGATION BAR USING FLEXBOX                      -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-purple-100 shadow-sm">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo (Icon Removed - Clean Gradient Text) -->
+            <a href="#" class="flex items-center group focus:outline-none">
+                <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-[#667eea] via-[#764ba2] to-[#d946ef] bg-clip-text text-transparent">DevCraft</span>
+            </a>
+
+            <!-- Desktop Navigation Links (Flexbox) -->
+            <div class="hidden md:flex items-center gap-6">
+                <a href="#contact-section" class="text-sm font-medium text-slate-600 hover:text-purple-700 transition-colors px-2 py-1 rounded-lg">Contact Form</a>
+                <a href="#workspace-section" onclick="switchTab('todo')" class="text-sm font-medium text-slate-600 hover:text-purple-700 transition-colors px-2 py-1 rounded-lg">To-Do List</a>
+                <a href="#workspace-section" onclick="switchTab('gallery')" class="text-sm font-medium text-slate-600 hover:text-purple-700 transition-colors px-2 py-1 rounded-lg">Image Gallery</a>
+                <a href="#contact-section" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#667eea] to-[#764ba2] hover:opacity-95 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-all active:scale-95">
+                    Get in Touch
+                </a>
+            </div>
+
+            <!-- Mobile Hamburger Menu Button -->
+            <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <a href="#workspace-section" onclick="switchTab('gallery')" class="text-sm font-medium text-slate-600 hover:text-teal-700 transition-colors px-2 py-1 rounded-lg">Image Gallery</a>
+                <a href="#contact-section" class="inline-flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-all active:scale-95">
+                    Get in Touch
+                </a>
+            </div>
+
+            <!-- Mobile Hamburger Menu Button -->
+            <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <svg id="menu-icon-open" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <svg id="menu-icon-close" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Mobile Dropdown Navigation (Flex Column) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-purple-100 px-4 py-3 flex-col gap-2 shadow-lg">
+            <a href="#contact-section" class="mobile-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-purple-50 hover:text-purple-800">Contact Form</a>
+            <a href="#workspace-section" onclick="switchTab('todo')" class="mobile-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-purple-50 hover:text-purple-800">Dynamic To-Do List</a>
+            <a href="#workspace-section" onclick="switchTab('gallery')" class="mobile-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-purple-50 hover:text-purple-800">Dynamic Image Gallery</a>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- HERO SECTION                                                          -->
+    <!-- ===================================================================== -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#667eea] via-[#764ba2] to-[#f093fb] text-white py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+        <!-- Decorative background accents -->
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-300/20 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="max-w-2xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-semibold tracking-wide uppercase mb-4">
+                    <span class="w-2 h-2 rounded-full bg-fuchsia-200"></span>
+                    Intermediate Web Development
+                </span>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight drop-shadow-sm">
+                    HTML, CSS &amp; JavaScript Workspace
+                </h1>
+                <p class="mt-3 text-base sm:text-lg text-white/90 leading-relaxed">
+                    A responsive web app featuring a validated Contact Form, Flexbox navigation, CSS Grid content layout, and interactive DOM manipulation for tasks and images.
+                </p>
+            </div>
+
+            <!-- Live Stats Summary Pill -->
+            <div class="flex flex-wrap gap-3">
+                <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-5 py-3 text-center min-w-[110px]">
+                    <div id="hero-task-count" class="text-2xl font-extrabold text-white">0</div>
+                    <div class="text-xs text-purple-100 font-medium">Active Tasks</div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-5 py-3 text-center min-w-[110px]">
+                    <div id="hero-image-count" class="text-2xl font-extrabold text-white">0</div>
+                    <div class="text-xs text-purple-100 font-medium">Gallery Items</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 3B: MAIN CONTENT AREA USING RESPONSIVE CSS GRID                  -->
+    <!-- 1 Column on Mobile/Tablet, 12-Column Grid (5 + 7) on Desktop (lg:)    -->
+    <!-- ===================================================================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- ============================================================= -->
+            <!-- STEP 1 & 2: CONTACT FORM WITH JAVASCRIPT VALIDATION           -->
+            <!-- ============================================================= -->
+            <section id="contact-section" class="lg:col-span-5 bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-purple-100 p-6 sm:p-8">
+                <div class="mb-6">
+                    <div class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-purple-50 text-purple-700 mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">Contact Us</h2>
+                    <p class="text-sm text-slate-500 mt-1">Fill out the form below. JavaScript validates all required fields and email formatting before submission.</p>
+                </div>
+
+                <!-- novalidate disables default browser popups so our custom JS validation handles UX cleanly -->
+                <form id="contact-form" novalidate class="space-y-5">
+                    <!-- Full Name Field -->
+                    <div>
+                        <label for="fullName" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Full Name <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="fullName" name="fullName" placeholder="e.g., Priya Sharma"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all">
+                        <p id="fullName-error" class="hidden mt-1.5 text-xs font-medium text-rose-600 flex items-center gap-1"></p>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div>
+                        <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Email Address <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="email" id="email" name="email" placeholder="e.g., priya@example.com"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all">
+                        <p id="email-error" class="hidden mt-1.5 text-xs font-medium text-rose-600 flex items-center gap-1"></p>
+                    </div>
+
+                    <!-- Subject Field -->
+                    <div>
+                        <label for="subject" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Subject <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="subject" name="subject" placeholder="Project inquiry or feedback"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all">
+                        <p id="subject-error" class="hidden mt-1.5 text-xs font-medium text-rose-600 flex items-center gap-1"></p>
+                    </div>
+
+                    <!-- Message Field -->
+                    <div>
+                        <label for="message" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Message <span class="text-rose-500">*</span>
+                        </label>
+                        <textarea id="message" name="message" rows="4" placeholder="Write your message here (minimum 10 characters)..."
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all resize-none"></textarea>
+                        <p id="message-error" class="hidden mt-1.5 text-xs font-medium text-rose-600 flex items-center gap-1"></p>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit"
+                        class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#667eea] to-[#764ba2] hover:opacity-95 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-purple-500/25 transition-all flex items-center justify-center gap-2">
+                        <span>Send Message</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </form>
+
+                <!-- Inline Form Success Box (shown after valid submission) -->
+                <div id="form-success-banner" class="hidden mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm">
+                    <div class="flex items-start gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <div>
+                            <p class="font-semibold">Message sent successfully!</p>
+                            <p id="form-success-details" class="text-emerald-700 text-xs mt-0.5"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- STEP 4: DYNAMIC TO-DO LIST & IMAGE GALLERY (DOM MANIPULATION) -->
+            <!-- ============================================================= -->
+            <section id="workspace-section" class="lg:col-span-7 bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-purple-100 p-6 sm:p-8">
+                <!-- Interactive Tab Switcher (Flexbox) -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-purple-100">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">DOM Manipulation Hub</h2>
+                        <p class="text-sm text-slate-500 mt-1">Dynamically add, filter, and remove tasks or gallery images.</p>
+                    </div>
+
+                    <div class="inline-flex p-1 rounded-2xl bg-purple-50/80 self-start sm:self-auto" role="tablist">
+                        <button id="tab-btn-todo" type="button" role="tab" aria-selected="true" onclick="switchTab('todo')"
+                            class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-purple-700 shadow-sm">
+                            To-Do List
+                        </button>
+                        <button id="tab-btn-gallery" type="button" role="tab" aria-selected="false" onclick="switchTab('gallery')"
+                            class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                            Image Gallery
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL A: TO-DO LIST ==================== -->
+                <div id="panel-todo" class="pt-6">
+                    <!-- Add Task Input Row -->
+                    <form id="todo-form" class="flex flex-col sm:flex-row gap-3 mb-6">
+                        <input type="text" id="todo-input" placeholder="What needs to be done?"
+                            class="flex-grow px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all">
+
+                        <div class="flex gap-2">
+                            <select id="todo-priority" aria-label="Task Priority"
+                                class="px-3 py-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <option value="Low">Low</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="High">High</option>
+                            </select>
+
+                            <button type="submit"
+                                class="px-5 py-3 rounded-xl bg-gradient-to-r from-[#667eea] to-[#764ba2] hover:opacity-95 active:scale-95 text-white text-sm font-semibold shadow-sm transition-all shrink-0">
+                                + Add Task
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Filter Bar & Clear Completed (Flexbox) -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 text-xs">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" data-filter="all" class="todo-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-purple-100 text-purple-800 transition-colors">All</button>
+                            <button type="button" data-filter="active" class="todo-filter-btn px-3 py-1.5 rounded-lg font-semibold text-slate-500 hover:bg-purple-50 transition-colors">Active</button>
+                            <button type="button" data-filter="completed" class="todo-filter-btn px-3 py-1.5 rounded-lg font-semibold text-slate-500 hover:bg-purple-50 transition-colors">Completed</button>
+                        </div>
+                        <button type="button" id="clear-completed-btn" class="text-slate-500 hover:text-rose-600 font-medium px-2 py-1 rounded-lg transition-colors">
+                            Clear Completed
+                        </button>
+                    </div>
+
+                    <!-- Dynamic Task List Container -->
+                    <ul id="todo-list" class="space-y-3 min-h-[220px]">
+                        <!-- Tasks are dynamically injected here by JavaScript -->
+                    </ul>
+                </div>
+
+                <!-- ==================== PANEL B: IMAGE GALLERY ==================== -->
+                <div id="panel-gallery" class="hidden pt-6">
+                    <!-- Add Image Form -->
+                    <form id="gallery-form" class="space-y-3 mb-6 bg-purple-50/50 p-4 rounded-2xl border border-purple-100">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="url" id="gallery-url" placeholder="Paste Image URL (https://...)"
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <input type="text" id="gallery-caption" placeholder="Image Title / Caption"
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" id="add-sample-img-btn"
+                                class="text-xs font-semibold text-purple-700 hover:text-purple-900 bg-purple-100/70 hover:bg-purple-100 px-3 py-2 rounded-xl transition-colors">
+                                + Add Sample Photo
+                            </button>
+                            <button type="submit"
+                                class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#667eea] to-[#764ba2] hover:opacity-95 active:scale-95 text-white text-sm font-semibold shadow-sm transition-all">
+                                Add to Gallery
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Dynamic Responsive Image Grid (CSS Grid) -->
+                    <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-h-[220px]">
+                        <!-- Gallery cards are dynamically injected here by JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER (FLEXBOX)                                                      -->
+    <!-- ===================================================================== -->
+    <footer class="bg-white/90 border-t border-purple-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+            <p>&copy; 2026 DevCraft. Built with HTML5, Tailwind CSS, Flexbox, CSS Grid &amp; Vanilla JavaScript.</p>
+            <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-purple-700 bg-purple-50 px-3 py-1 rounded-full">
+                    Responsive &amp; Interactive
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- CUSTOM TOAST NOTIFICATION (Replaces browser alert())                  -->
+    <!-- ===================================================================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- IMAGE LIGHTBOX MODAL                                                  -->
+    <!-- ===================================================================== -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="relative max-w-3xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl">
+            <button id="lightbox-close" type="button" aria-label="Close Preview"
+                class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white flex items-center justify-center transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <img id="lightbox-img" src="" alt="Preview" class="w-full max-h-[75vh] object-cover bg-slate-100">
+            <div class="p-4 bg-white flex items-center justify-between">
+                <p id="lightbox-caption" class="text-sm font-semibold text-slate-800"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC: NAVIGATION, VALIDATION, TO-DO LIST & GALLERY        -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // UTILITY: CUSTOM TOAST NOTIFICATION (No alert() used anywhere)
+        // =========================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const bgClass = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : type === 'info'
+                    ? 'bg-slate-800 text-white'
+                    : 'bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+            toast.textContent = message;
+
+            container.appendChild(toast);
+
+            // Trigger slide-in animation
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // =========================================================================
+        // STEP 3: MOBILE FLEXBOX NAVIGATION TOGGLE
+        // =========================================================================
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIconOpen = document.getElementById('menu-icon-open');
+        const menuIconClose = document.getElementById('menu-icon-close');
+
+        function toggleMobileMenu() {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden', !isHidden);
+            mobileMenu.classList.toggle('flex', isHidden);
+            menuIconOpen.classList.toggle('hidden', isHidden);
+            menuIconClose.classList.toggle('hidden', !isHidden);
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+
+        // Close mobile menu when a link is clicked
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (!mobileMenu.classList.contains('hidden')) {
+                    toggleMobileMenu();
+                }
+            });
+        });
+
+        // =========================================================================
+        // STEP 2: JAVASCRIPT CONTACT FORM VALIDATION
+        // =========================================================================
+        const contactForm = document.getElementById('contact-form');
+        const formSuccessBanner = document.getElementById('form-success-banner');
+        const formSuccessDetails = document.getElementById('form-success-details');
+
+        // Regular expression for validating standard email addresses
+        const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+        /**
+         * Displays or clears an error state on a specific form field.
+         */
+        function setFieldError(inputEl, errorEl, errorMessage) {
+            if (errorMessage) {
+                errorEl.textContent = errorMessage;
+                errorEl.classList.remove('hidden');
+                inputEl.classList.remove('border-slate-300', 'border-emerald-500');
+                inputEl.classList.add('border-rose-500', 'focus:ring-rose-500');
+                return false;
+            } else {
+                errorEl.textContent = '';
+                errorEl.classList.add('hidden');
+                inputEl.classList.remove('border-rose-500', 'focus:ring-rose-500');
+                inputEl.classList.add('border-emerald-500');
+                return true;
+            }
+        }
+
+        /**
+         * Validates all fields in the Contact Form.
+         */
+        function validateContactForm() {
+            const fullName = document.getElementById('fullName');
+            const email = document.getElementById('email');
+            const subject = document.getElementById('subject');
+            const message = document.getElementById('message');
+
+            let isValid = true;
+
+            // Validate Full Name
+            if (fullName.value.trim().length < 2) {
+                isValid = setFieldError(fullName, document.getElementById('fullName-error'), 'Please enter your full name (at least 2 characters).') && isValid;
+            } else {
+                setFieldError(fullName, document.getElementById('fullName-error'), '');
+            }
+
+            // Validate Email Format
+            if (!email.value.trim()) {
+                isValid = setFieldError(email, document.getElementById('email-error'), 'Email address is required.') && isValid;
+            } else if (!EMAIL_REGEX.test(email.value.trim())) {
+                isValid = setFieldError(email, document.getElementById('email-error'), 'Please enter a valid email address (e.g., name@domain.com).') && isValid;
+            } else {
+                setFieldError(email, document.getElementById('email-error'), '');
+            }
+
+            // Validate Subject
+            if (subject.value.trim().length < 3) {
+                isValid = setFieldError(subject, document.getElementById('subject-error'), 'Please enter a subject (at least 3 characters).') && isValid;
+            } else {
+                setFieldError(subject, document.getElementById('subject-error'), '');
+            }
+
+            // Validate Message
+            if (message.value.trim().length < 10) {
+                isValid = setFieldError(message, document.getElementById('message-error'), 'Message must be at least 10 characters long.') && isValid;
+            } else {
+                setFieldError(message, document.getElementById('message-error'), '');
+            }
+
+            return isValid;
+        }
+
+        // Clear individual field errors as the user types
+        ['fullName', 'email', 'subject', 'message'].forEach(id => {
+            const field = document.getElementById(id);
+            field.addEventListener('input', () => {
+                const errEl = document.getElementById(`${id}-error`);
+                if (!errEl.classList.contains('hidden')) {
+                    validateContactForm();
+                }
+            });
+        });
+
+        contactForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            formSuccessBanner.classList.add('hidden');
+
+            if (validateContactForm()) {
+                const senderName = document.getElementById('fullName').value.trim();
+                const senderEmail = document.getElementById('email').value.trim();
+
+                formSuccessDetails.textContent = `Thank you, ${senderName}! We have received your message from ${senderEmail}.`;
+                formSuccessBanner.classList.remove('hidden');
+                showToast('Contact form submitted successfully!', 'success');
+
+                // Reset form and neutral borders
+                contactForm.reset();
+                ['fullName', 'email', 'subject', 'message'].forEach(id => {
+                    const el = document.getElementById(id);
+                    el.classList.remove('border-emerald-500', 'border-rose-500');
+                    el.classList.add('border-slate-300');
+                });
+            } else {
+                showToast('Please fix the highlighted form errors.', 'error');
+            }
+        });
+
+        // =========================================================================
+        // TAB SWITCHER (To-Do List <-> Image Gallery)
+        // =========================================================================
+        function switchTab(tabName) {
+            const todoPanel = document.getElementById('panel-todo');
+            const galleryPanel = document.getElementById('panel-gallery');
+            const todoBtn = document.getElementById('tab-btn-todo');
+            const galleryBtn = document.getElementById('tab-btn-gallery');
+
+            const activeClasses = ['bg-white', 'text-purple-700', 'shadow-sm'];
+            const inactiveClasses = ['text-slate-600', 'hover:text-slate-900'];
+
+            if (tabName === 'todo') {
+                todoPanel.classList.remove('hidden');
+                galleryPanel.classList.add('hidden');
+                todoBtn.classList.add(...activeClasses);
+                todoBtn.classList.remove(...inactiveClasses);
+                galleryBtn.classList.remove(...activeClasses);
+                galleryBtn.classList.add(...inactiveClasses);
+                todoBtn.setAttribute('aria-selected', 'true');
+                galleryBtn.setAttribute('aria-selected', 'false');
+            } else {
+                galleryPanel.classList.remove('hidden');
+                todoPanel.classList.add('hidden');
+                galleryBtn.classList.add(...activeClasses);
+                galleryBtn.classList.remove(...inactiveClasses);
+                todoBtn.classList.remove(...activeClasses);
+                todoBtn.classList.add(...inactiveClasses);
+                galleryBtn.setAttribute('aria-selected', 'true');
+                todoBtn.setAttribute('aria-selected', 'false');
+            }
+        }
+
+        // =========================================================================
+        // STEP 4A: DYNAMIC TO-DO LIST (DOM MANIPULATION + LOCALSTORAGE)
+        // =========================================================================
+        const todoForm = document.getElementById('todo-form');
+        const todoInput = document.getElementById('todo-input');
+        const todoPriority = document.getElementById('todo-priority');
+        const todoListEl = document.getElementById('todo-list');
+        const clearCompletedBtn = document.getElementById('clear-completed-btn');
+        const heroTaskCount = document.getElementById('hero-task-count');
+
+        let currentFilter = 'all';
+
+        // Default starter tasks for first-time visitors
+        const defaultTasks = [
+            { id: Date.now() - 3000, text: 'Build responsive Contact Form with HTML & CSS', priority: 'High', completed: true },
+            { id: Date.now() - 2000, text: 'Implement JavaScript email & required field validation', priority: 'High', completed: false },
+            { id: Date.now() - 1000, text: 'Test Flexbox navigation and CSS Grid on mobile screen', priority: 'Medium', completed: false }
+        ];
+
+        let tasks = [];
+        try {
+            const saved = localStorage.getItem('devcraft_tasks');
+            tasks = saved ? JSON.parse(saved) : defaultTasks;
+        } catch (err) {
+            tasks = defaultTasks;
+        }
+
+        function saveTasks() {
+            try {
+                localStorage.setItem('devcraft_tasks', JSON.stringify(tasks));
+            } catch (err) {
+                // Ignore storage quota errors in restricted environments
+            }
+        }
+
+        /**
+         * Renders the To-Do list dynamically using DOM creation methods.
+         */
+        function renderTasks() {
+            todoListEl.innerHTML = '';
+
+            // Update active task counter in hero banner
+            const activeCount = tasks.filter(t => !t.completed).length;
+            heroTaskCount.textContent = activeCount;
+
+            // Filter tasks based on selected filter tab
+            const filtered = tasks.filter(task => {
+                if (currentFilter === 'active') return !task.completed;
+                if (currentFilter === 'completed') return task.completed;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                const emptyState = document.createElement('li');
+                emptyState.className = 'text-center py-10 px-4 rounded-2xl border-2 border-dashed border-slate-200 text-slate-400 text-sm';
+                emptyState.textContent = currentFilter === 'completed'
+                    ? 'No completed tasks yet.'
+                    : 'Your task list is empty. Add a task above to get started!';
+                todoListEl.appendChild(emptyState);
+                return;
+            }
+
+            filtered.forEach(task => {
+                const li = document.createElement('li');
+                li.className = `group flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition-all ${
+                    task.completed
+                        ? 'bg-slate-50 border-slate-100 opacity-75'
+                        : 'bg-white border-slate-200 hover:border-purple-300 hover:shadow-sm'
+                }`;
+
+                // Left side: Checkbox + Text
+                const leftDiv = document.createElement('div');
+                leftDiv.className = 'flex items-center gap-3 min-w-0 flex-1';
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = task.completed;
+                checkbox.setAttribute('aria-label', `Mark "${task.text}" as complete`);
+                checkbox.className = 'w-5 h-5 rounded-md border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer shrink-0 accent-purple-600';
+                checkbox.addEventListener('change', () => toggleTask(task.id));
+
+                const textSpan = document.createElement('span');
+                textSpan.textContent = task.text;
+                textSpan.className = `text-sm font-medium break-words ${
+                    task.completed ? 'line-through text-slate-400' : 'text-slate-800'
+                }`;
+
+                leftDiv.appendChild(checkbox);
+                leftDiv.appendChild(textSpan);
+
+                // Right side: Priority Badge + Delete Button
+                const rightDiv = document.createElement('div');
+                rightDiv.className = 'flex items-center gap-2 shrink-0';
+
+                const badgeColors = {
+                    High: 'bg-rose-50 text-rose-700 border-rose-200',
+                    Medium: 'bg-amber-50 text-amber-700 border-amber-200',
+                    Low: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                };
+                const badge = document.createElement('span');
+                badge.textContent = task.priority;
+                badge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeColors[task.priority] || badgeColors.Medium}`;
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.setAttribute('aria-label', 'Delete task');
+                delBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors';
+                delBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>`;
+                delBtn.addEventListener('click', () => deleteTask(task.id));
+
+                rightDiv.appendChild(badge);
+                rightDiv.appendChild(delBtn);
+
+                li.appendChild(leftDiv);
+                li.appendChild(rightDiv);
+                todoListEl.appendChild(li);
+            });
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+            saveTasks();
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveTasks();
+            renderTasks();
+            showToast('Task removed.', 'info');
+        }
+
+        todoForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            const text = todoInput.value.trim();
+
+            if (!text) {
+                showToast('Please enter a task description first.', 'error');
+                todoInput.focus();
+                return;
+            }
+
+            tasks.unshift({
+                id: Date.now(),
+                text,
+                priority: todoPriority.value,
+                completed: false
+            });
+
+            saveTasks();
+            renderTasks();
+            todoInput.value = '';
+            showToast('Task added to your list!', 'success');
+        });
+
+        clearCompletedBtn.addEventListener('click', () => {
+            const hadCompleted = tasks.some(t => t.completed);
+            if (!hadCompleted) {
+                showToast('No completed tasks to clear.', 'info');
+                return;
+            }
+            tasks = tasks.filter(t => !t.completed);
+            saveTasks();
+            renderTasks();
+            showToast('Cleared completed tasks.', 'info');
+        });
+
+        // Filter button event listeners
+        document.querySelectorAll('.todo-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                document.querySelectorAll('.todo-filter-btn').forEach(b => {
+                    b.classList.remove('bg-purple-100', 'text-purple-800');
+                    b.classList.add('text-slate-500');
+                });
+                btn.classList.add('bg-purple-100', 'text-purple-800');
+                btn.classList.remove('text-slate-500');
+                renderTasks();
+            });
+        });
+
+        // =========================================================================
+        // STEP 4B: DYNAMIC IMAGE GALLERY (DOM MANIPULATION + LIGHTBOX)
+        // =========================================================================
+        const galleryForm = document.getElementById('gallery-form');
+        const galleryUrlInput = document.getElementById('gallery-url');
+        const galleryCaptionInput = document.getElementById('gallery-caption');
+        const galleryGridEl = document.getElementById('gallery-grid');
+        const addSampleImgBtn = document.getElementById('add-sample-img-btn');
+        const heroImageCount = document.getElementById('hero-image-count');
+
+        // Lightbox elements
+        const lightboxModal = document.getElementById('lightbox-modal');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+        const lightboxClose = document.getElementById('lightbox-close');
+
+        const sampleImagesPool = [
+            { url: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80', caption: 'Modern Web Coding Workspace' },
+            { url: 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=800&q=80', caption: 'Clean JavaScript Code Editor' },
+            { url: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=800&q=80', caption: 'Responsive UI Design System' },
+            { url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80', caption: 'Frontend Development Setup' }
+        ];
+        let sampleIndex = 2;
+
+        const defaultGallery = [
+            { id: Date.now() - 2000, url: sampleImagesPool[0].url, caption: sampleImagesPool[0].caption },
+            { id: Date.now() - 1000, url: sampleImagesPool[1].url, caption: sampleImagesPool[1].caption }
+        ];
+
+        let galleryItems = [];
+        try {
+            const savedGallery = localStorage.getItem('devcraft_gallery');
+            galleryItems = savedGallery ? JSON.parse(savedGallery) : defaultGallery;
+        } catch (err) {
+            galleryItems = defaultGallery;
+        }
+
+        function saveGallery() {
+            try {
+                localStorage.setItem('devcraft_gallery', JSON.stringify(galleryItems));
+            } catch (err) {
+                // Ignore storage errors
+            }
+        }
+
+        /**
+         * Renders gallery cards dynamically into the CSS Grid container.
+         */
+        function renderGallery() {
+            galleryGridEl.innerHTML = '';
+            heroImageCount.textContent = galleryItems.length;
+
+            if (galleryItems.length === 0) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.className = 'sm:col-span-2 text-center py-12 px-4 rounded-2xl border-2 border-dashed border-slate-200 text-slate-400 text-sm';
+                emptyDiv.textContent = 'No images in the gallery yet. Paste an image URL or click "+ Add Sample Photo".';
+                galleryGridEl.appendChild(emptyDiv);
+                return;
+            }
+
+            galleryItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'group relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-sm hover:shadow-md transition-all';
+
+                const img = document.createElement('img');
+                img.src = item.url;
+                img.alt = item.caption;
+                img.className = 'w-full h-44 object-cover cursor-pointer group-hover:scale-105 transition-transform duration-300';
+                // Graceful fallback if the user pastes an invalid image URL
+                img.onerror = function () {
+                    this.onerror = null;
+                    this.src = 'https://placehold.co/600x400/764ba2/ffffff?text=Image+Preview';
+                };
+                img.addEventListener('click', () => openLightbox(img.src, item.caption));
+
+                // Bottom caption bar + delete button
+                const footer = document.createElement('div');
+                footer.className = 'p-3 bg-white flex items-center justify-between gap-2';
+
+                const caption = document.createElement('p');
+                caption.textContent = item.caption;
+                caption.className = 'text-xs font-semibold text-slate-700 truncate';
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.setAttribute('aria-label', 'Remove image');
+                removeBtn.className = 'text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition-colors shrink-0';
+                removeBtn.textContent = 'Remove';
+                removeBtn.addEventListener('click', () => {
+                    galleryItems = galleryItems.filter(g => g.id !== item.id);
+                    saveGallery();
+                    renderGallery();
+                    showToast('Image removed from gallery.', 'info');
+                });
+
+                footer.appendChild(caption);
+                footer.appendChild(removeBtn);
+
+                card.appendChild(img);
+                card.appendChild(footer);
+                galleryGridEl.appendChild(card);
+            });
+        }
+
+        galleryForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            const url = galleryUrlInput.value.trim();
+            const caption = galleryCaptionInput.value.trim() || 'Untitled Image';
+
+            if (!url) {
+                showToast('Please enter a valid image URL.', 'error');
+                galleryUrlInput.focus();
+                return;
+            }
+
+            galleryItems.unshift({
+                id: Date.now(),
+                url,
+                caption
+            });
+
+            saveGallery();
+            renderGallery();
+            galleryForm.reset();
+            showToast('Image added to gallery!', 'success');
+        });
+
+        // Quick button to add a sample image with 1 click
+        addSampleImgBtn.addEventListener('click', () => {
+            const sample = sampleImagesPool[sampleIndex % sampleImagesPool.length];
+            sampleIndex++;
+            galleryItems.unshift({
+                id: Date.now(),
+                url: sample.url,
+                caption: sample.caption
+            });
+            saveGallery();
+            renderGallery();
+            showToast('Sample photo added!', 'success');
+        });
+
+        // Lightbox open/close handlers
+        function openLightbox(src, caption) {
+            lightboxImg.src = src;
+            lightboxCaption.textContent = caption;
+            lightboxModal.classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            lightboxModal.classList.add('hidden');
+        }
+
+        lightboxClose.addEventListener('click', closeLightbox);
+        lightboxModal.addEventListener('click', (e) => {
+            if (e.target === lightboxModal) closeLightbox();
+        });
+
+        // Initialize UI on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTasks();
+            renderGallery();
+        });
+    </script>
+</body>
+
+</html>
