@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced CSS & JavaScript Project</title>
+
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 1: EXPLICIT CSS MEDIA QUERIES FOR RESPONSIVE DESIGN              -->
+    <!-- Adjusts typography, layout grid, padding, and carousel height across  -->
+    <!-- Mobile (<640px), Tablet (641px–1024px), and Desktop (>1024px)         -->
+    <!-- ===================================================================== -->
+    <style>
+        /* Base / Desktop Styles (> 1024px) */
+        .hero-title {
+            font-size: 2.85rem;
+            line-height: 1.15;
+        }
+
+        .hero-subtitle {
+            font-size: 1.125rem;
+        }
+
+        .responsive-main-grid {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 2rem;
+        }
+
+        .carousel-frame {
+            height: 360px;
+        }
+
+        .device-badge::after {
+            content: "Desktop View (>1024px)";
+        }
+
+        /* Tablet Media Query (641px to 1024px) */
+        @media (max-width: 1024px) {
+            .hero-title {
+                font-size: 2.25rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+
+            .responsive-main-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .carousel-frame {
+                height: 300px;
+            }
+
+            .device-badge::after {
+                content: "Tablet View (641px–1024px)";
+            }
+        }
+
+        /* Mobile Media Query (<= 640px) */
+        @media (max-width: 640px) {
+            .hero-title {
+                font-size: 1.75rem;
+                line-height: 1.25;
+            }
+
+            .hero-subtitle {
+                font-size: 0.9375rem;
+            }
+
+            .section-card {
+                padding: 1.25rem !important;
+            }
+
+            .carousel-frame {
+                height: 220px;
+            }
+
+            .device-badge::after {
+                content: "Mobile View (≤640px)";
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-50 via-purple-50 to-fuchsia-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-purple-200 selection:text-purple-900">
+
+    <!-- ===================================================================== -->
+    <!-- NAVIGATION BAR (Clean Text Logo without Icon)                         -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-purple-100 shadow-sm">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo (Text Only) -->
+            <a href="#" class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-[#667eea] via-[#764ba2] to-[#d946ef] bg-clip-text text-transparent">
+                DevCraft Pro
+            </a>
+
+            <!-- Desktop Links -->
+            <div class="hidden md:flex items-center gap-6">
+                <a href="#interactive-section" onclick="switchInteractiveTab('quiz')" class="text-sm font-medium text-slate-600 hover:text-purple-700 transition-colors">Interactive Quiz</a>
+                <a href="#interactive-section" onclick="switchInteractiveTab('carousel')" class="text-sm font-medium text-slate-600 hover:text-purple-700 transition-colors">Image Carousel</a>
+                <a href="#api-section" class="text-sm font-medium text-slate-600 hover:text-purple-700 transition-colors">Live API Data</a>
+                <span class="device-badge text-xs font-semibold px-3 py-1.5 rounded-full bg-purple-100 text-purple-800"></span>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button id="mobile-menu-btn" type="button" aria-label="Toggle Navigation" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <svg id="menu-open-icon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <svg id="menu-close-icon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-purple-100 px-4 py-3 flex-col gap-2 shadow-lg">
+            <a href="#interactive-section" onclick="switchInteractiveTab('quiz')" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-purple-50">Interactive Quiz</a>
+            <a href="#interactive-section" onclick="switchInteractiveTab('carousel')" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-purple-50">Image Carousel</a>
+            <a href="#api-section" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-purple-50">Live API Data</a>
+            <div class="px-3 pt-1">
+                <span class="device-badge inline-block text-xs font-semibold px-3 py-1 rounded-full bg-purple-100 text-purple-800"></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- HERO BANNER                                                           -->
+    <!-- ===================================================================== -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#667eea] via-[#764ba2] to-[#f093fb] text-white py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-300/20 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="max-w-2xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-semibold tracking-wide uppercase mb-4">
+                    <span class="w-2 h-2 rounded-full bg-fuchsia-200"></span>
+                    Advanced Styling &amp; JavaScript
+                </span>
+                <h1 class="hero-title font-extrabold tracking-tight drop-shadow-sm">
+                    Responsive Design, Interactive JS &amp; Live APIs
+                </h1>
+                <p class="hero-subtitle mt-3 text-white/90 leading-relaxed">
+                    Built with CSS Media Queries for every screen size, featuring an Interactive Quiz, a touch-friendly Image Carousel, and real-time Weather &amp; Joke API integration.
+                </p>
+            </div>
+
+            <!-- Responsive Media Query Status Card -->
+            <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-5 py-4 text-left min-w-[210px]">
+                <p class="text-xs uppercase tracking-wider text-purple-100 font-semibold">Active Breakpoint</p>
+                <p class="device-badge text-base font-bold text-white mt-1"></p>
+                <p class="text-xs text-white/80 mt-1">Resize window to see CSS Media Queries adapt.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CONTENT GRID (Controlled by CSS Media Queries)                   -->
+    <!-- ===================================================================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div class="responsive-main-grid items-start">
+
+            <!-- ============================================================= -->
+            <!-- STEP 2: INTERACTIVE QUIZ & IMAGE CAROUSEL (7 Columns Desktop) -->
+            <!-- ============================================================= -->
+            <section id="interactive-section" class="section-card lg:col-span-7 bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-purple-100 p-6 sm:p-8">
+                <!-- Header & Tab Switcher -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-purple-100">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Interactive JavaScript Lab</h2>
+                        <p class="text-sm text-slate-500 mt-1">Test your knowledge with the Quiz or explore the Image Carousel.</p>
+                    </div>
+
+                    <div class="inline-flex p-1 rounded-2xl bg-purple-50 self-start sm:self-auto" role="tablist">
+                        <button id="tab-quiz" type="button" role="tab" aria-selected="true" onclick="switchInteractiveTab('quiz')"
+                            class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-purple-700 shadow-sm">
+                            Quiz App
+                        </button>
+                        <button id="tab-carousel" type="button" role="tab" aria-selected="false" onclick="switchInteractiveTab('carousel')"
+                            class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                            Image Carousel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL A: INTERACTIVE QUIZ ==================== -->
+                <div id="panel-quiz" class="pt-6">
+                    <!-- Progress & Score Header -->
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+                        <span id="quiz-progress-text">Question 1 of 5</span>
+                        <span id="quiz-score-badge" class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700">Score: 0</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-purple-100 rounded-full overflow-hidden mb-6">
+                        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-[#667eea] to-[#764ba2] rounded-full transition-all duration-300" style="width: 20%"></div>
+                    </div>
+
+                    <!-- Active Question Container -->
+                    <div id="quiz-question-box">
+                        <h3 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-slate-900 mb-5 leading-snug">
+                            Loading question...
+                        </h3>
+
+                        <!-- Answer Options -->
+                        <div id="quiz-options" class="space-y-3">
+                            <!-- Dynamically populated by JS -->
+                        </div>
+
+                        <!-- Feedback Message -->
+                        <div id="quiz-feedback" class="hidden mt-5 p-3.5 rounded-2xl text-sm font-medium"></div>
+
+                        <!-- Next Question Button -->
+                        <div class="mt-6 flex justify-end">
+                            <button id="quiz-next-btn" type="button" disabled
+                                class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white text-sm font-semibold shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 active:scale-95">
+                                Next Question &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Final Score Result Screen -->
+                    <div id="quiz-result-box" class="hidden text-center py-8">
+                        <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-[#667eea] to-[#f093fb] text-white flex items-center justify-center text-2xl font-extrabold shadow-md mb-4">
+                            <span id="quiz-final-percent">100%</span>
+                        </div>
+                        <h3 class="text-2xl font-extrabold text-slate-900">Quiz Completed!</h3>
+                        <p id="quiz-final-summary" class="text-sm text-slate-600 mt-2 mb-6"></p>
+                        <button id="quiz-restart-btn" type="button"
+                            class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#667eea] to-[#764ba2] hover:opacity-95 text-white text-sm font-semibold shadow-md transition-all active:scale-95">
+                            Restart Quiz
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL B: IMAGE CAROUSEL ==================== -->
+                <div id="panel-carousel" class="hidden pt-6">
+                    <!-- Carousel Viewport (Touch & Button Controlled) -->
+                    <div id="carousel-container" class="relative overflow-hidden rounded-2xl bg-slate-900 shadow-md select-none">
+                        <div id="carousel-track" class="flex transition-transform duration-500 ease-out">
+                            <!-- Slides injected dynamically by JavaScript -->
+                        </div>
+
+                        <!-- Previous Button -->
+                        <button id="carousel-prev" type="button" aria-label="Previous Slide"
+                            class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition-all active:scale-90">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </button>
+
+                        <!-- Next Button -->
+                        <button id="carousel-next" type="button" aria-label="Next Slide"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition-all active:scale-90">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Carousel Controls: Caption, Dots & Auto-Play Toggle -->
+                    <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 id="carousel-title" class="text-base font-bold text-slate-900"></h3>
+                            <p id="carousel-desc" class="text-xs text-slate-500 mt-0.5"></p>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div id="carousel-dots" class="flex items-center gap-1.5">
+                                <!-- Indicator dots injected by JS -->
+                            </div>
+                            <button id="carousel-autoplay-btn" type="button"
+                                class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors">
+                                Pause Auto
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- STEP 3: FETCH REAL-TIME DATA FROM PUBLIC APIS (5 Columns)     -->
+            <!-- ============================================================= -->
+            <section id="api-section" class="lg:col-span-5 space-y-6">
+
+                <!-- API CARD 1: REAL-TIME WEATHER (Open-Meteo Public API) -->
+                <div class="section-card bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-purple-100 p-6">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Live Weather API</h2>
+                            <p class="text-xs text-slate-500">Real-time data fetched via Open-Meteo API</p>
+                        </div>
+                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                            fetch() JSON
+                        </span>
+                    </div>
+
+                    <!-- City Search Form -->
+                    <form id="weather-form" class="flex gap-2 mb-5">
+                        <input type="text" id="city-input" placeholder="Enter city (e.g., Kolkata, Delhi, London)" value="Kolkata"
+                            class="flex-grow px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <button type="submit"
+                            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#667eea] to-[#764ba2] hover:opacity-95 text-white text-sm font-semibold shadow-sm transition-all active:scale-95 shrink-0">
+                            Search
+                        </button>
+                    </form>
+
+                    <!-- Dynamic Weather Output -->
+                    <div id="weather-output" class="rounded-2xl bg-gradient-to-br from-[#667eea]/10 via-[#764ba2]/10 to-[#f093fb]/15 border border-purple-100 p-5">
+                        <p class="text-sm text-slate-500 text-center py-4">Fetching live weather data...</p>
+                    </div>
+                </div>
+
+                <!-- API CARD 2: RANDOM JOKE GENERATOR (Official Joke Public API) -->
+                <div class="section-card bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-purple-100 p-6">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Random Joke API</h2>
+                            <p class="text-xs text-slate-500">Dynamic joke fetched from a public REST API</p>
+                        </div>
+                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-100">
+                            Async / Await
+                        </span>
+                    </div>
+
+                    <!-- Joke Display Box -->
+                    <div id="joke-box" class="min-h-[115px] rounded-2xl bg-purple-50/60 border border-purple-100 p-4 flex flex-col justify-center mb-4">
+                        <p id="joke-setup" class="text-sm font-semibold text-slate-800 leading-relaxed">Loading a fresh joke...</p>
+                        <p id="joke-punchline" class="text-sm font-bold text-purple-700 mt-2"></p>
+                    </div>
+
+                    <button id="fetch-joke-btn" type="button"
+                        class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#667eea] to-[#764ba2] hover:opacity-95 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all">
+                        Fetch New Joke
+                    </button>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="bg-white/90 border-t border-purple-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+            <p>&copy; 2026 DevCraft Pro. Built with CSS Media Queries, Interactive JS &amp; Public REST APIs.</p>
+            <span class="device-badge text-xs font-semibold text-purple-700 bg-purple-50 px-3 py-1 rounded-full"></span>
+        </div>
+    </footer>
+
+    <!-- Custom Toast Container (No alert() used) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: NAVIGATION, QUIZ, CAROUSEL & LIVE PUBLIC API FETCHING     -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // UTILITY: TOAST MESSAGE BOX
+        // =========================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : 'bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white';
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        // =========================================================================
+        // MOBILE NAVIGATION TOGGLE
+        // =========================================================================
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuOpenIcon = document.getElementById('menu-open-icon');
+        const menuCloseIcon = document.getElementById('menu-close-icon');
+
+        function toggleMobileNav() {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden', !isHidden);
+            mobileMenu.classList.toggle('flex', isHidden);
+            menuOpenIcon.classList.toggle('hidden', isHidden);
+            menuCloseIcon.classList.toggle('hidden', !isHidden);
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMobileNav);
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (!mobileMenu.classList.contains('hidden')) toggleMobileNav();
+            });
+        });
+
+        // =========================================================================
+        // TAB SWITCHER (QUIZ <-> IMAGE CAROUSEL)
+        // =========================================================================
+        function switchInteractiveTab(tab) {
+            const quizPanel = document.getElementById('panel-quiz');
+            const carouselPanel = document.getElementById('panel-carousel');
+            const quizBtn = document.getElementById('tab-quiz');
+            const carouselBtn = document.getElementById('tab-carousel');
+
+            const active = ['bg-white', 'text-purple-700', 'shadow-sm'];
+            const inactive = ['text-slate-600', 'hover:text-slate-900'];
+
+            if (tab === 'quiz') {
+                quizPanel.classList.remove('hidden');
+                carouselPanel.classList.add('hidden');
+                quizBtn.classList.add(...active);
+                quizBtn.classList.remove(...inactive);
+                carouselBtn.classList.remove(...active);
+                carouselBtn.classList.add(...inactive);
+            } else {
+                carouselPanel.classList.remove('hidden');
+                quizPanel.classList.add('hidden');
+                carouselBtn.classList.add(...active);
+                carouselBtn.classList.remove(...inactive);
+                quizBtn.classList.remove(...active);
+                quizBtn.classList.add(...inactive);
+            }
+        }
+
+        // =========================================================================
+        // STEP 2A: INTERACTIVE MULTIPLE-CHOICE QUIZ
+        // =========================================================================
+        const quizData = [
+            {
+                question: "Which CSS at-rule is used to apply different styles based on device screen width?",
+                options: ["@keyframes", "@media", "@import", "@supports"],
+                answer: 1,
+                explanation: "@media queries allow CSS to adapt layouts and font sizes for mobile, tablet, and desktop screens."
+            },
+            {
+                question: "Which built-in JavaScript method is commonly used to fetch data asynchronously from a REST API?",
+                options: ["document.querySelector()", "fetch()", "JSON.stringify()", "localStorage.getItem()"],
+                answer: 1,
+                explanation: "The fetch() API returns a Promise that resolves to the HTTP Response from an external server."
+            },
+            {
+                question: "In JavaScript, what does the 'await' keyword do inside an 'async' function?",
+                options: [
+                    "Reloads the webpage automatically",
+                    "Stops all browser events permanently",
+                    "Pauses function execution until a Promise settles",
+                    "Converts HTML elements into CSS styles"
+                ],
+                answer: 2,
+                explanation: "await pauses the async function until the Promise resolves or rejects, making async code easy to read."
+            },
+            {
+                question: "Which CSS layout model is best suited for two-dimensional layouts (both rows and columns)?",
+                options: ["CSS Grid", "Inline-block", "CSS Float", "Position Fixed"],
+                answer: 0,
+                explanation: "CSS Grid excels at two-dimensional layouts, while Flexbox is ideal for one-dimensional rows or columns."
+            },
+            {
+                question: "Which method converts a fetch() Response body into a usable JavaScript object?",
+                options: ["response.toText()", "response.parse()", "response.json()", "response.object()"],
+                answer: 2,
+                explanation: "response.json() reads the response stream and parses the JSON text into a JavaScript object."
+            }
+        ];
+
+        let currentQIndex = 0;
+        let quizScore = 0;
+        let answeredCurrent = false;
+
+        const qProgressText = document.getElementById('quiz-progress-text');
+        const qProgressBar = document.getElementById('quiz-progress-bar');
+        const qScoreBadge = document.getElementById('quiz-score-badge');
+        const qQuestionBox = document.getElementById('quiz-question-box');
+        const qQuestionText = document.getElementById('quiz-question-text');
+        const qOptionsEl = document.getElementById('quiz-options');
+        const qFeedbackEl = document.getElementById('quiz-feedback');
+        const qNextBtn = document.getElementById('quiz-next-btn');
+        const qResultBox = document.getElementById('quiz-result-box');
+        const qFinalPercent = document.getElementById('quiz-final-percent');
+        const qFinalSummary = document.getElementById('quiz-final-summary');
+        const qRestartBtn = document.getElementById('quiz-restart-btn');
+
+        function renderQuizQuestion() {
+            answeredCurrent = false;
+            const item = quizData[currentQIndex];
+
+            qProgressText.textContent = `Question ${currentQIndex + 1} of ${quizData.length}`;
+            qProgressBar.style.width = `${((currentQIndex + 1) / quizData.length) * 100}%`;
+            qScoreBadge.textContent = `Score: ${quizScore}`;
+            qQuestionText.textContent = item.question;
+
+            qFeedbackEl.classList.add('hidden');
+            qNextBtn.disabled = true;
+            qNextBtn.textContent = currentQIndex === quizData.length - 1 ? 'Finish Quiz →' : 'Next Question →';
+
+            qOptionsEl.innerHTML = '';
+            item.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-purple-50 hover:border-purple-300 text-sm font-medium text-slate-800 transition-all flex items-center gap-3';
+                btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xs font-bold text-purple-700 shrink-0">${String.fromCharCode(65 + idx)}</span><span>${optText}</span>`;
+                btn.addEventListener('click', () => handleQuizAnswer(idx, btn));
+                qOptionsEl.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(selectedIdx, selectedBtn) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+
+            const item = quizData[currentQIndex];
+            const allBtns = qOptionsEl.querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+
+            if (selectedIdx === item.answer) {
+                quizScore++;
+                qScoreBadge.textContent = `Score: ${quizScore}`;
+                selectedBtn.classList.remove('bg-slate-50/70', 'border-slate-200');
+                selectedBtn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+                qFeedbackEl.className = 'mt-5 p-3.5 rounded-2xl text-sm font-medium bg-emerald-50 border border-emerald-200 text-emerald-800';
+                qFeedbackEl.textContent = `Correct! ${item.explanation}`;
+            } else {
+                selectedBtn.classList.remove('bg-slate-50/70', 'border-slate-200');
+                selectedBtn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-900');
+
+                // Highlight the correct option
+                const correctBtn = allBtns[item.answer];
+                correctBtn.classList.remove('bg-slate-50/70', 'border-slate-200');
+                correctBtn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+
+                qFeedbackEl.className = 'mt-5 p-3.5 rounded-2xl text-sm font-medium bg-rose-50 border border-rose-200 text-rose-800';
+                qFeedbackEl.textContent = `Not quite. ${item.explanation}`;
+            }
+
+            qNextBtn.disabled = false;
+        }
+
+        qNextBtn.addEventListener('click', () => {
+            if (currentQIndex < quizData.length - 1) {
+                currentQIndex++;
+                renderQuizQuestion();
+            } else {
+                const percent = Math.round((quizScore / quizData.length) * 100);
+                qQuestionBox.classList.add('hidden');
+                qResultBox.classList.remove('hidden');
+                qFinalPercent.textContent = `${percent}%`;
+                qFinalSummary.textContent = `You answered ${quizScore} out of ${quizData.length} questions correctly.`;
+            }
+        });
+
+        qRestartBtn.addEventListener('click', () => {
+            currentQIndex = 0;
+            quizScore = 0;
+            qResultBox.classList.add('hidden');
+            qQuestionBox.classList.remove('hidden');
+            renderQuizQuestion();
+        });
+
+        // =========================================================================
+        // STEP 2B: INTERACTIVE IMAGE CAROUSEL (Buttons, Dots, Auto-Play & Swipe)
+        // =========================================================================
+        const carouselSlides = [
+            {
+                url: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1000&q=80',
+                title: 'Responsive Web Architecture',
+                desc: 'Fluid grids and CSS Media Queries adapt seamlessly from phones to widescreens.'
+            },
+            {
+                url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=80',
+                title: 'Modern JavaScript ES6+',
+                desc: 'Clean async/await patterns and modular DOM manipulation for dynamic web apps.'
+            },
+            {
+                url: 'https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=1000&q=80',
+                title: 'REST API Data Integration',
+                desc: 'Connecting front-end interfaces to live external data sources in real time.'
+            },
+            {
+                url: 'https://images.unsplash.com/photo-1522542550221-31fd19575a2d?auto=format&fit=crop&w=1000&q=80',
+                title: 'Interactive UI & Micro-Animations',
+                desc: 'Smooth transitions and touch-friendly gestures elevate user experience.'
+            }
+        ];
+
+        let slideIdx = 0;
+        let autoPlayTimer = null;
+        let isAutoPlaying = true;
+
+        const carouselTrack = document.getElementById('carousel-track');
+        const carouselTitle = document.getElementById('carousel-title');
+        const carouselDesc = document.getElementById('carousel-desc');
+        const carouselDots = document.getElementById('carousel-dots');
+        const carouselAutoBtn = document.getElementById('carousel-autoplay-btn');
+        const carouselContainer = document.getElementById('carousel-container');
+
+        function initCarousel() {
+            carouselTrack.innerHTML = '';
+            carouselDots.innerHTML = '';
+
+            carouselSlides.forEach((slide, index) => {
+                const slideDiv = document.createElement('div');
+                slideDiv.className = 'w-full shrink-0 carousel-frame relative';
+
+                const img = document.createElement('img');
+                img.src = slide.url;
+                img.alt = slide.title;
+                img.className = 'w-full h-full object-cover';
+                img.onerror = function () {
+                    this.onerror = null;
+                    this.src = `https://placehold.co/900x450/764ba2/ffffff?text=${encodeURIComponent(slide.title)}`;
+                };
+
+                slideDiv.appendChild(img);
+                carouselTrack.appendChild(slideDiv);
+
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.setAttribute('aria-label', `Go to slide ${index + 1}`);
+                dot.className = 'w-2.5 h-2.5 rounded-full transition-all';
+                dot.addEventListener('click', () => {
+                    slideIdx = index;
+                    updateCarousel();
+                });
+                carouselDots.appendChild(dot);
+            });
+
+            updateCarousel();
+            startAutoPlay();
+        }
+
+        function updateCarousel() {
+            carouselTrack.style.transform = `translateX(-${slideIdx * 100}%)`;
+            carouselTitle.textContent = carouselSlides[slideIdx].title;
+            carouselDesc.textContent = carouselSlides[slideIdx].desc;
+
+            const dots = carouselDots.querySelectorAll('button');
+            dots.forEach((dot, i) => {
+                if (i === slideIdx) {
+                    dot.className = 'w-6 h-2.5 rounded-full bg-purple-600 transition-all';
+                } else {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-purple-200 hover:bg-purple-300 transition-all';
+                }
+            });
+        }
+
+        function nextSlide() {
+            slideIdx = (slideIdx + 1) % carouselSlides.length;
+            updateCarousel();
+        }
+
+        function prevSlide() {
+            slideIdx = (slideIdx - 1 + carouselSlides.length) % carouselSlides.length;
+            updateCarousel();
+        }
+
+        function startAutoPlay() {
+            clearInterval(autoPlayTimer);
+            autoPlayTimer = setInterval(nextSlide, 4000);
+        }
+
+        document.getElementById('carousel-next').addEventListener('click', nextSlide);
+        document.getElementById('carousel-prev').addEventListener('click', prevSlide);
+
+        carouselAutoBtn.addEventListener('click', () => {
+            isAutoPlaying = !isAutoPlaying;
+            if (isAutoPlaying) {
+                startAutoPlay();
+                carouselAutoBtn.textContent = 'Pause Auto';
+            } else {
+                clearInterval(autoPlayTimer);
+                carouselAutoBtn.textContent = 'Play Auto';
+            }
+        });
+
+        // Touch swipe support for mobile users
+        let touchStartX = 0;
+        carouselContainer.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        carouselContainer.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 45) nextSlide();
+            if (touchEndX - touchStartX > 45) prevSlide();
+        }, { passive: true });
+
+        // =========================================================================
+        // STEP 3A: LIVE WEATHER PUBLIC API (Open-Meteo Geocoding + Forecast API)
+        // =========================================================================
+        const weatherForm = document.getElementById('weather-form');
+        const cityInput = document.getElementById('city-input');
+        const weatherOutput = document.getElementById('weather-output');
+
+        // Helper to decode WMO weather codes into human-readable labels
+        function getWeatherLabel(code) {
+            if (code === 0) return 'Clear Sky';
+            if (code <= 3) return 'Partly Cloudy';
+            if (code <= 48) return 'Foggy';
+            if (code <= 67) return 'Rainy';
+            if (code <= 77) return 'Snowy';
+            if (code <= 82) return 'Rain Showers';
+            return 'Thunderstorm';
+        }
+
+        async function fetchWeather(cityName) {
+            weatherOutput.innerHTML = `<p class="text-sm text-purple-700 font-medium text-center py-4 animate-pulse">Loading weather for "${cityName}"...</p>`;
+
+            try {
+                // 1. Convert city name to latitude/longitude using Open-Meteo Geocoding API
+                const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=en&format=json`);
+                if (!geoRes.ok) throw new Error('Geocoding API unavailable');
+                const geoData = await geoRes.json();
+
+                if (!geoData.results || geoData.results.length === 0) {
+                    weatherOutput.innerHTML = `<p class="text-sm text-rose-600 font-medium text-center py-4">City "${cityName}" not found. Try another city name.</p>`;
+                    return;
+                }
+
+                const place = geoData.results[0];
+
+                // 2. Fetch live current weather for those coordinates
+                const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`);
+                if (!weatherRes.ok) throw new Error('Weather API unavailable');
+                const weatherData = await weatherRes.json();
+
+                const current = weatherData.current;
+                const condition = getWeatherLabel(current.weather_code);
+
+                weatherOutput.innerHTML = `
+                    <div class="flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-purple-700">${place.name}, ${place.country || ''}</p>
+                            <p class="text-4xl font-extrabold text-slate-900 mt-1">${Math.round(current.temperature_2m)}°C</p>
+                            <p class="text-sm font-semibold text-slate-600 mt-0.5">${condition}</p>
+                        </div>
+                        <div class="text-right space-y-1.5 text-xs text-slate-600">
+                            <div class="bg-white/80 px-3 py-1.5 rounded-xl border border-purple-100">
+                                Humidity: <span class="font-bold text-slate-900">${current.relative_humidity_2m}%</span>
+                            </div>
+                            <div class="bg-white/80 px-3 py-1.5 rounded-xl border border-purple-100">
+                                Wind: <span class="font-bold text-slate-900">${current.wind_speed_10m} km/h</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                weatherOutput.innerHTML = `
+                    <p class="text-sm text-rose-600 font-medium text-center py-3">
+                        Unable to reach Weather API right now. Please check your internet connection and try again.
+                    </p>
+                `;
+            }
+        }
+
+        weatherForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const city = cityInput.value.trim();
+            if (!city) {
+                showToast('Please enter a city name.', 'error');
+                return;
+            }
+            fetchWeather(city);
+        });
+
+        // =========================================================================
+        // STEP 3B: RANDOM JOKE PUBLIC API (Official Joke API with Graceful Fallback)
+        // =========================================================================
+        const jokeSetupEl = document.getElementById('joke-setup');
+        const jokePunchlineEl = document.getElementById('joke-punchline');
+        const fetchJokeBtn = document.getElementById('fetch-joke-btn');
+
+        const fallbackJokes = [
+            { setup: "Why do programmers prefer dark mode?", punchline: "Because light attracts bugs!" },
+            { setup: "Why did the CSS developer leave the restaurant?", punchline: "Because they didn't get tables!" },
+            { setup: "How do you comfort a JavaScript bug?", punchline: "You console it." }
+        ];
+        let fallbackIdx = 0;
+
+        async function fetchRandomJoke() {
+            fetchJokeBtn.disabled = true;
+            fetchJokeBtn.textContent = 'Fetching...';
+            jokeSetupEl.textContent = 'Fetching a fresh joke from API...';
+            jokePunchlineEl.textContent = '';
+
+            try {
+                const response = await fetch('https://official-joke-api.appspot.com/random_joke');
+                if (!response.ok) throw new Error('Joke API request failed');
+                const data = await response.json();
+
+                jokeSetupEl.textContent = data.setup;
+                jokePunchlineEl.textContent = data.punchline;
+            } catch (error) {
+                // Graceful fallback if offline or blocked by network
+                const localJoke = fallbackJokes[fallbackIdx % fallbackJokes.length];
+                fallbackIdx++;
+                jokeSetupEl.textContent = localJoke.setup;
+                jokePunchlineEl.textContent = localJoke.punchline;
+            } finally {
+                fetchJokeBtn.disabled = false;
+                fetchJokeBtn.textContent = 'Fetch New Joke';
+            }
+        }
+
+        fetchJokeBtn.addEventListener('click', fetchRandomJoke);
+
+        // =========================================================================
+        // INITIALIZE ALL MODULES ON PAGE LOAD
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuizQuestion();
+            initCarousel();
+            fetchWeather('Kolkata');
+            fetchRandomJoke();
+        });
+    </script>
+</body>
+
+</html>
