@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anwesha Mondal — 3D Motion Portfolio</title>
+
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Load Three.js for Real-Time 3D WebGL Graphics -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ===================================================================== */
+        /* CUSTOM 3D MOTION, GLASSMORPHISM & AURORA GRAPHICAL STYLES             */
+        /* ===================================================================== */
+        :root {
+            --grad-primary: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+
+        body {
+            background-color: #070714;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Fixed Full-Screen Three.js 3D WebGL Canvas */
+        #bg-3d-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: auto;
+            display: block;
+        }
+
+        /* Main content layer sits above the 3D WebGL canvas */
+        .content-layer {
+            position: relative;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .content-layer a,
+        .content-layer button,
+        .content-layer input,
+        .content-layer textarea,
+        .content-layer select,
+        .content-layer label,
+        .content-layer .interactive-zone {
+            pointer-events: auto;
+        }
+
+        /* Frosted Dark Glassmorphism Card */
+        .glass-card {
+            background: rgba(15, 17, 36, 0.62);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(240, 147, 251, 0.45);
+            box-shadow: 0 25px 60px rgba(102, 126, 234, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        /* 3D Perspective Tilt Container */
+        .tilt-card {
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .tilt-inner {
+            transform: translateZ(26px);
+        }
+
+        /* Animated Glowing Portrait Frame */
+        @keyframes spinGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .portrait-ring {
+            position: relative;
+            border-radius: 2rem;
+            padding: 3px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .portrait-ring::before {
+            content: "";
+            position: absolute;
+            inset: -50%;
+            background: conic-gradient(from 0deg, #667eea, #764ba2, #f093fb, #38bdf8, #667eea);
+            animation: spinGlow 7s linear infinite;
+            z-index: 0;
+        }
+
+        .portrait-ring-inner {
+            position: relative;
+            z-index: 1;
+            border-radius: calc(2rem - 3px);
+            overflow: hidden;
+            background: #0d0f24;
+        }
+
+        /* Floating Motion Keyframes */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes floatReverse {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(8px); }
+        }
+
+        .animate-float-slow {
+            animation: floatSlow 5.5s ease-in-out infinite;
+        }
+
+        .animate-float-reverse {
+            animation: floatReverse 6.5s ease-in-out infinite;
+        }
+
+        /* Scroll Reveal Motion */
+        .reveal {
+            opacity: 0;
+            transform: translateY(32px) scale(0.98);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Neon Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Typing Cursor */
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.15em;
+            background: #f093fb;
+            vertical-align: middle;
+            margin-left: 4px;
+            animation: blinkCursor 0.9s infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070714;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #667eea, #764ba2, #f093fb);
+            border-radius: 999px;
+        }
+
+        /* Print styling for Resume PDF export */
+        @media print {
+            #bg-3d-canvas, header, .no-print { display: none !important; }
+            body { background: #ffffff !important; color: #0f172a !important; }
+            .glass-card { background: #ffffff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; color: #0f172a !important; }
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased selection:bg-fuchsia-500/30 selection:text-fuchsia-200">
+
+    <!-- ===================================================================== -->
+    <!-- REAL-TIME THREE.JS 3D GRAPHICAL BACKGROUND CANVAS                     -->
+    <!-- ===================================================================== -->
+    <canvas id="bg-3d-canvas" aria-hidden="true"></canvas>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN FOREGROUND PORTFOLIO LAYER                                       -->
+    <!-- ===================================================================== -->
+    <div class="content-layer min-h-screen flex flex-col">
+
+        <!-- ================================================================= -->
+        <!-- STICKY GLASS NAVIGATION BAR (Clean Text-Only Logo)                -->
+        <!-- ================================================================= -->
+        <header class="sticky top-0 z-40 border-b border-white/10 bg-[#070714]/70 backdrop-blur-xl interactive-zone">
+            <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+                <!-- Clean Text-Only Brand Logo -->
+                <a href="#home" class="text-xl font-black tracking-wider gradient-text focus:outline-none">
+                    ANWESHA
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <div class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                    <a href="#about" class="hover:text-white transition-colors">About</a>
+                    <a href="#education" class="hover:text-white transition-colors">Education</a>
+                    <a href="#experience" class="hover:text-white transition-colors">Experience</a>
+                    <a href="#skills" class="hover:text-white transition-colors">Skills</a>
+                    <a href="#projects" class="hover:text-white transition-colors">Projects</a>
+                    <a href="#contact" class="hover:text-white transition-colors">Contact</a>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-3">
+                    <a href="https://drive.google.com/file/d/1dBI4NewDb8S0E6eI-0obOQoULDOiTL0S/view?usp=sharing"
+                        target="_blank" rel="noopener noreferrer"
+                        class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#667eea] via-[#764ba2] to-[#f093fb] text-white text-xs font-bold shadow-lg shadow-purple-500/25 hover:opacity-95 transition-all active:scale-95">
+                        Print Resume
+                    </a>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu"
+                        class="md:hidden p-2.5 rounded-xl text-slate-200 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <svg id="menu-open-icon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                        <svg id="menu-close-icon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Mobile Dropdown Menu -->
+            <div id="mobile-menu" class="hidden md:hidden bg-[#0c0e22]/95 border-t border-white/10 px-4 py-4 flex-col gap-2">
+                <a href="#about" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10">About &amp; Objective</a>
+                <a href="#education" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10">Education</a>
+                <a href="#experience" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10">Internship &amp; Achievements</a>
+                <a href="#skills" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10">Technical &amp; Personal Skills</a>
+                <a href="#projects" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10">Projects</a>
+                <a href="#contact" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10">Contact Me</a>
+                <a href="https://drive.google.com/file/d/1dBI4NewDb8S0E6eI-0obOQoULDOiTL0S/view?usp=sharing"
+                    target="_blank" rel="noopener noreferrer"
+                    class="mt-1 text-center px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#667eea] via-[#764ba2] to-[#f093fb] text-white text-sm font-bold shadow-md">
+                    Print Resume
+                </a>
+            </div>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- HERO SECTION: 3D INTERACTIVE INTRO + GLOWING PORTRAIT             -->
+        <!-- ================================================================= -->
+        <section id="home" class="relative min-h-[88vh] flex items-center py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+                <!-- Left Intro Content (7 Cols) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/5 border border-purple-400/30 backdrop-blur-md text-xs font-semibold text-purple-200">
+                        <span class="w-2 h-2 rounded-full bg-fuchsia-400 animate-ping"></span>
+                        <span>Diploma in Computer Science &amp; Technology • 2024–2027</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08] text-white">
+                        Hello, I'm <br>
+                        <span class="gradient-text">Anwesha Mondal</span>
+                    </h1>
+
+                    <!-- Dynamic Motion Typing Role -->
+                    <div class="text-lg sm:text-2xl font-semibold text-indigo-200 min-h-[36px]">
+                        <span id="typed-role"></span><span class="typing-cursor"></span>
+                    </div>
+
+                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+                        Enthusiastic and dedicated Computer Science &amp; Technology diploma student at <strong class="text-white">B.P.C. Institute of Technology</strong> (CGPA 8.4), passionate about computing, cyber security, automation workflows, and building modern interactive web experiences.
+                    </p>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <a href="#contact"
+                            class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#667eea] via-[#764ba2] to-[#f093fb] text-white text-sm font-bold shadow-xl shadow-purple-600/30 hover:scale-[1.03] active:scale-95 transition-all">
+                            Hire / Contact Me
+                        </a>
+                        <a href="#experience"
+                            class="px-7 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 backdrop-blur-md text-white text-sm font-semibold transition-all active:scale-95">
+                            Explore Credentials
+                        </a>
+                        <span class="text-xs text-slate-400 hidden sm:inline-block">
+                            Drag anywhere on the background to rotate the 3D scene
+                        </span>
+                    </div>
+
+                    <!-- Quick Highlight Metrics -->
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-4 max-w-lg">
+                        <div class="glass-card rounded-2xl p-3.5 text-center interactive-zone">
+                            <p class="text-xl sm:text-2xl font-extrabold gradient-text">8.4</p>
+                            <p class="text-[11px] text-slate-400 font-medium mt-0.5">Diploma CGPA</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-3.5 text-center interactive-zone">
+                            <p class="text-xl sm:text-2xl font-extrabold gradient-text">Top 10</p>
+                            <p class="text-[11px] text-slate-400 font-medium mt-0.5">Hacknex Team</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-3.5 text-center interactive-zone">
+                            <p class="text-xl sm:text-2xl font-extrabold gradient-text">30 Days</p>
+                            <p class="text-[11px] text-slate-400 font-medium mt-0.5">CyberSec Intern</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 3D Interactive Portrait Card (5 Cols) -->
+                <div class="lg:col-span-5 flex justify-center relative">
+                    <!-- Ambient Neon Aura Glow behind Portrait -->
+                    <div class="absolute inset-0 bg-gradient-to-tr from-[#667eea]/35 via-[#764ba2]/30 to-[#f093fb]/35 rounded-full blur-3xl scale-90 pointer-events-none"></div>
+
+                    <div class="relative w-full max-w-sm tilt-card interactive-zone" data-tilt>
+                        <!-- Animated Spinning Gradient Border -->
+                        <div class="portrait-ring shadow-2xl shadow-purple-900/50">
+                            <div class="portrait-ring-inner relative group">
+                                <!-- Profile Photo (Loads local file if in same folder, plus 1-click upload for Preview) -->
+                                <img id="profile-photo"
+                                    src="WhatsApp Image 2026-11-25 at 12.42.17 AM.jpeg"
+                                    alt="Anwesha Mondal"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/600x740/1b1438/f093fb?text=Anwesha+Mondal+%E2%80%A2+Click+to+Load+Photo';"
+                                    class="w-full h-[420px] sm:h-[460px] object-cover object-top transition-transform duration-700 group-hover:scale-105">
+
+                                <!-- Subtle Bottom Gradient Overlay -->
+                                <div class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#070714] via-[#070714]/70 to-transparent"></div>
+
+                                <!-- Bottom Info & Photo Upload Trigger -->
+                                <div class="absolute bottom-4 inset-x-4 flex items-end justify-between gap-2">
+                                    <div>
+                                        <p class="text-base font-bold text-white leading-tight">Anwesha Mondal</p>
+                                        <p class="text-xs text-purple-200 mt-0.5">North 24 Parganas, West Bengal</p>
+                                    </div>
+                                    <label for="photo-upload-input" title="Load your photo in preview"
+                                        class="no-print cursor-pointer px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-[11px] font-semibold text-white transition-all shrink-0">
+                                        Load Photo
+                                    </label>
+                                    <input type="file" id="photo-upload-input" accept="image/*" class="hidden">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Floating 3D Badge 1 (Top Right) -->
+                        <div class="animate-float-slow hidden sm:flex items-center gap-2.5 absolute -top-4 -right-5 glass-card px-4 py-2.5 rounded-2xl border border-fuchsia-400/30">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <div class="text-left">
+                                <p class="text-[11px] font-bold text-white leading-none">Hacknex Hackathon</p>
+                                <p class="text-[10px] text-fuchsia-300 mt-0.5">Top 10 Team Finalist</p>
+                            </div>
+                        </div>
+
+                        <!-- Floating 3D Badge 2 (Bottom Left) -->
+                        <div class="animate-float-reverse hidden sm:flex items-center gap-2.5 absolute -bottom-5 -left-5 glass-card px-4 py-2.5 rounded-2xl border border-indigo-400/30">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
+                            <div class="text-left">
+                                <p class="text-[11px] font-bold text-white leading-none">Cyber Security Intern</p>
+                                <p class="text-[10px] text-indigo-300 mt-0.5">Sturtle Security Pvt. Ltd.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- MAIN PORTFOLIO SECTIONS CONTAINER                                 -->
+        <!-- ================================================================= -->
+        <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-20 pb-20">
+
+            <!-- ============================================================= -->
+            <!-- SECTION 1: ABOUT ME, CAREER OBJECTIVE, LANGUAGES & HOBBIES    -->
+            <!-- ============================================================= -->
+            <section id="about" class="reveal">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-fuchsia-300">Profile Overview</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">About Me &amp; Objective</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">Personal background, goals, languages &amp; interests</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Career Objective Card (7 Cols) -->
+                    <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 tilt-card interactive-zone flex flex-col justify-between" data-tilt>
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 text-xs font-bold mb-4">
+                                Career Objective
+                            </span>
+                            <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                                Enthusiastic and dedicated <strong class="text-white">Computer Science &amp; Technology</strong> diploma student seeking an entry-level opportunity in a progressive electrical company. Eager to apply my computing, analytical, and technical skills to support electrical systems, automation, and operational workflows while gaining practical industry experience and contributing effectively to team goals.
+                            </p>
+                        </div>
+
+                        <!-- Personal Info Mini-Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6 pt-6 border-t border-white/10 text-xs sm:text-sm">
+                            <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                                <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Date of Birth</p>
+                                <p class="text-white font-bold mt-0.5">28.02.2006</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                                <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Location</p>
+                                <p class="text-white font-bold mt-0.5">North 24 Parganas, WB</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Languages & Hobbies Card (5 Cols) -->
+                    <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 tilt-card interactive-zone space-y-6" data-tilt>
+                        <div>
+                            <h3 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                                Languages Known
+                            </h3>
+                            <div class="flex flex-wrap gap-2.5">
+                                <span class="px-4 py-2 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-xs font-bold">Bengali</span>
+                                <span class="px-4 py-2 rounded-2xl bg-purple-500/15 border border-purple-400/30 text-purple-200 text-xs font-bold">English</span>
+                                <span class="px-4 py-2 rounded-2xl bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-200 text-xs font-bold">Hindi</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 border-t border-white/10">
+                            <h3 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-fuchsia-400"></span>
+                                Hobbies &amp; Interests
+                            </h3>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div class="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200">Reading Books</div>
+                                <div class="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200">Movies</div>
+                                <div class="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200">Music</div>
+                                <div class="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200">Cooking</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- SECTION 2: EDUCATION TIMELINE                                 -->
+            <!-- ============================================================= -->
+            <section id="education" class="reveal">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">Academic Journey</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Education</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">Strong academic foundation in Computer Science &amp; fundamentals</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Diploma -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-7 tilt-card interactive-zone relative overflow-hidden" data-tilt>
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#667eea] to-[#764ba2]"></div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-bold">
+                            2024 – 2027
+                        </span>
+                        <h3 class="text-lg font-extrabold text-white mt-4 leading-snug">
+                            Diploma in Computer Science &amp; Technology
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-2">
+                            B.P.C. Institute of Technology (WBSCT&amp;VE&amp;SD)
+                        </p>
+                        <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+                            <span class="text-xs text-slate-400 font-medium">Performance</span>
+                            <span class="text-base font-black gradient-text">CGPA: 8.4</span>
+                        </div>
+                    </div>
+
+                    <!-- Higher Secondary -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-7 tilt-card interactive-zone relative overflow-hidden" data-tilt>
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#764ba2] to-[#f093fb]"></div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 text-xs font-bold">
+                            2023
+                        </span>
+                        <h3 class="text-lg font-extrabold text-white mt-4 leading-snug">
+                            Higher Secondary Education (12th Grade)
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-2">
+                            West Bengal Council of Higher Secondary Education (WBCHSE)
+                        </p>
+                        <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+                            <span class="text-xs text-slate-400 font-medium">Marks: 279/500</span>
+                            <span class="text-base font-black gradient-text">Grade B</span>
+                        </div>
+                    </div>
+
+                    <!-- Secondary -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-7 tilt-card interactive-zone relative overflow-hidden" data-tilt>
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#f093fb] to-[#38bdf8]"></div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/30 text-fuchsia-200 text-xs font-bold">
+                            2021
+                        </span>
+                        <h3 class="text-lg font-extrabold text-white mt-4 leading-snug">
+                            Secondary Education (10th Grade)
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-2">
+                            Ramchandrapur Pallimangal Vidyapith (WBBSE)
+                        </p>
+                        <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+                            <span class="text-xs text-slate-400 font-medium">Marks: 613/700</span>
+                            <span class="text-base font-black gradient-text">Grade A+</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- SECTION 3: INTERNSHIP EXPERIENCE & ACHIEVEMENTS               -->
+            <!-- ============================================================= -->
+            <section id="experience" class="reveal">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-fuchsia-300">Credentials &amp; Milestones</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Experience &amp; Achievements</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">Hands-on industry training, certifications &amp; hackathon recognition</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Internship Highlight (7 Cols) -->
+                    <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 tilt-card interactive-zone relative overflow-hidden" data-tilt>
+                        <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-indigo-500/15 blur-2xl pointer-events-none"></div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+                                Internship Experience
+                            </span>
+                            <span class="text-xs font-semibold text-purple-200">1 Month (30 Days)</span>
+                        </div>
+
+                        <h3 class="text-2xl font-extrabold text-white">Cyber Security Training Intern</h3>
+                        <p class="text-sm font-semibold gradient-text mt-1">Sturtle Security Pvt. Ltd.</p>
+
+                        <p class="text-sm text-slate-300 leading-relaxed mt-4">
+                            Successfully completed the 30-day Training Internship Program on <strong class="text-white">Cyber Security</strong>, developing practical knowledge of security fundamentals, threat awareness, safe digital practices, and structured analytical problem-solving.
+                        </p>
+
+                        <div class="flex flex-wrap gap-2 mt-5">
+                            <span class="px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200">Cyber Security Basics</span>
+                            <span class="px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200">Digital Hygiene</span>
+                            <span class="px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200">Industry Training</span>
+                        </div>
+                    </div>
+
+                    <!-- Certificates & Achievements (5 Cols) -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="glass-card rounded-3xl p-6 tilt-card interactive-zone border-l-4 border-l-fuchsia-400" data-tilt>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-300">Achievement</span>
+                            <h3 class="text-lg font-extrabold text-white mt-1">Hacknex Hackathon Top 10 Team</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                                Collaborated in a fast-paced hackathon environment to design and pitch an innovative tech solution, placing among the Top 10 teams.
+                            </p>
+                        </div>
+
+                        <div class="glass-card rounded-3xl p-6 tilt-card interactive-zone border-l-4 border-l-indigo-400" data-tilt>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Certification</span>
+                            <h3 class="text-lg font-extrabold text-white mt-1">Diploma in Basic Computer</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                                Completed a comprehensive 1-Year Certificate Course covering essential computing operations, office tools, and digital workflows.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- SECTION 4: TECHNICAL SKILLS & PERSONAL SKILLS                 -->
+            <!-- ============================================================= -->
+            <section id="skills" class="reveal">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">Core Capabilities</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Skills &amp; Strengths</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">Balanced combination of technical proficiency and workplace readiness</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Technical Skills Card -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 interactive-zone space-y-5">
+                        <h3 class="text-xl font-bold text-white flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-[#667eea] to-[#38bdf8]"></span>
+                            Technical Skills
+                        </h3>
+
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1.5">
+                                    <span class="text-slate-200">Computer Skills &amp; Operations</span>
+                                    <span class="text-indigo-300">92%</span>
+                                </div>
+                                <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                    <div class="h-full w-[92%] bg-gradient-to-r from-[#667eea] to-[#38bdf8] rounded-full"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1.5">
+                                    <span class="text-slate-200">Internet Browsing &amp; Research</span>
+                                    <span class="text-purple-300">95%</span>
+                                </div>
+                                <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                    <div class="h-full w-[95%] bg-gradient-to-r from-[#667eea] to-[#764ba2] rounded-full"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1.5">
+                                    <span class="text-slate-200">Email Communication</span>
+                                    <span class="text-fuchsia-300">90%</span>
+                                </div>
+                                <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                    <div class="h-full w-[90%] bg-gradient-to-r from-[#764ba2] to-[#f093fb] rounded-full"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1.5">
+                                    <span class="text-slate-200">File Management &amp; Organization</span>
+                                    <span class="text-cyan-300">88%</span>
+                                </div>
+                                <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                    <div class="h-full w-[88%] bg-gradient-to-r from-[#38bdf8] to-[#f093fb] rounded-full"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personal Skills Card -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 interactive-zone flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-white flex items-center gap-2.5 mb-5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-[#764ba2] to-[#f093fb]"></span>
+                                Personal Skills
+                            </h3>
+
+                            <div class="flex flex-wrap gap-2.5">
+                                <span class="px-4 py-2 rounded-2xl bg-white/5 hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/40 text-xs sm:text-sm font-semibold text-slate-200 transition-colors">Communication Skills</span>
+                                <span class="px-4 py-2 rounded-2xl bg-white/5 hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/40 text-xs sm:text-sm font-semibold text-slate-200 transition-colors">Teamwork</span>
+                                <span class="px-4 py-2 rounded-2xl bg-white/5 hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/40 text-xs sm:text-sm font-semibold text-slate-200 transition-colors">Problem Solving</span>
+                                <span class="px-4 py-2 rounded-2xl bg-white/5 hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/40 text-xs sm:text-sm font-semibold text-slate-200 transition-colors">Time Management</span>
+                                <span class="px-4 py-2 rounded-2xl bg-white/5 hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/40 text-xs sm:text-sm font-semibold text-slate-200 transition-colors">Organizational Skills</span>
+                                <span class="px-4 py-2 rounded-2xl bg-white/5 hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/40 text-xs sm:text-sm font-semibold text-slate-200 transition-colors">Adaptability</span>
+                                <span class="px-4 py-2 rounded-2xl bg-white/5 hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/40 text-xs sm:text-sm font-semibold text-slate-200 transition-colors">Initiative</span>
+                                <span class="px-4 py-2 rounded-2xl bg-white/5 hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/40 text-xs sm:text-sm font-semibold text-slate-200 transition-colors">Dependability</span>
+                                <span class="px-4 py-2 rounded-2xl bg-white/5 hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/40 text-xs sm:text-sm font-semibold text-slate-200 transition-colors">Positive Attitude</span>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-400 mt-6 pt-4 border-t border-white/10">
+                            Ready to contribute effectively to fast-paced technical and engineering teams.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- SECTION 5: PROJECTS SECTION (BASIC & INTERACTIVE WEB APPS)    -->
+            <!-- ============================================================= -->
+            <section id="projects" class="reveal no-print">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">Project Portfolio</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">My Projects</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">Interactive JavaScript mini-projects you can test right here</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Project 1: Modern Smart Calculator -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-7 tilt-card interactive-zone flex flex-col justify-between relative overflow-hidden" data-tilt>
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#667eea] to-[#38bdf8]"></div>
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Basic JS Project</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 text-[10px] font-bold">Interactive</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mt-2">Smart Glass Calculator</h3>
+                            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                A clean, responsive arithmetic calculator supporting addition, subtraction, multiplication, division, percentages, backspace, and live calculation history.
+                            </p>
+                            <div class="flex flex-wrap gap-1.5 mt-4">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">HTML5</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">CSS Grid</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">JavaScript</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="openAppModal('calc-modal')"
+                            class="mt-6 w-full py-3 rounded-2xl bg-gradient-to-r from-[#667eea] to-[#38bdf8] hover:opacity-95 text-white text-sm font-bold shadow-lg shadow-indigo-500/20 transition-all active:scale-95">
+                            Open Calculator &rarr;
+                        </button>
+                    </div>
+
+                    <!-- Project 2: Cyber Password Generator & Strength Checker -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-7 tilt-card interactive-zone flex flex-col justify-between relative overflow-hidden" data-tilt>
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#f093fb] to-[#764ba2]"></div>
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-300">Cyber Security Tool</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 text-[10px] font-bold">Utility</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mt-2">Password Generator &amp; Analyzer</h3>
+                            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                Inspired by my Cyber Security internship—generate strong randomized passwords with custom length, character rules, real-time strength meter, and 1-click copy.
+                            </p>
+                            <div class="flex flex-wrap gap-1.5 mt-4">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">Security Logic</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">DOM API</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">Clipboard</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="openAppModal('pass-modal')"
+                            class="mt-6 w-full py-3 rounded-2xl bg-gradient-to-r from-[#f093fb] to-[#764ba2] hover:opacity-95 text-white text-sm font-bold shadow-lg shadow-fuchsia-500/20 transition-all active:scale-95">
+                            Open Password Tool &rarr;
+                        </button>
+                    </div>
+
+                    <!-- Project 3: Notes & To-Do App (LocalStorage) -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-7 tilt-card interactive-zone flex flex-col justify-between relative overflow-hidden" data-tilt>
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#667eea] to-[#764ba2]"></div>
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-purple-300">JavaScript + LocalStorage</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 text-[10px] font-bold">Productivity</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mt-2">Persistent Notes &amp; To-Do List</h3>
+                            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                Create, check off, and remove daily study notes and tasks—automatically saved inside browser <code class="text-fuchsia-300">localStorage</code> so data stays intact.
+                            </p>
+                            <div class="flex flex-wrap gap-1.5 mt-4">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">CRUD</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">LocalStorage</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">Responsive</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="openAppModal('notes-modal')"
+                            class="mt-6 w-full py-3 rounded-2xl bg-gradient-to-r from-[#667eea] to-[#764ba2] hover:opacity-95 text-white text-sm font-bold shadow-lg shadow-indigo-500/20 transition-all active:scale-95">
+                            Open To-Do App &rarr;
+                        </button>
+                    </div>
+
+                    <!-- Project 4: Interactive Product Store (Filtering & Sorting) -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-7 tilt-card interactive-zone flex flex-col justify-between relative overflow-hidden" data-tilt>
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#764ba2] to-[#f093fb]"></div>
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Dynamic Filtering &amp; Sorting</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 text-[10px] font-bold">E-Commerce UI</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mt-2">Interactive Product Store</h3>
+                            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                Filter products by category or max price range and sort dynamically by customer rating or price in real time.
+                            </p>
+                            <div class="flex flex-wrap gap-1.5 mt-4">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">Array Filter</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">Dynamic Sort</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">UI Cards</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="openAppModal('store-modal')"
+                            class="mt-6 w-full py-3 rounded-2xl bg-gradient-to-r from-[#764ba2] to-[#f093fb] hover:opacity-95 text-white text-sm font-bold shadow-lg shadow-fuchsia-500/20 transition-all active:scale-95">
+                            Open Product Store &rarr;
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- SECTION 6: CONTACT ME (1-CLICK COPY + VALIDATED FORM)         -->
+            <!-- ============================================================= -->
+            <section id="contact" class="reveal">
+                <div class="glass-card rounded-3xl p-6 sm:p-10 interactive-zone">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                        <!-- Contact Details -->
+                        <div class="lg:col-span-5 space-y-5">
+                            <span class="text-xs font-bold uppercase tracking-widest text-fuchsia-300">Get In Touch</span>
+                            <h2 class="text-3xl font-extrabold text-white">Let's Connect</h2>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                Open to entry-level opportunities, technical internships, and collaborative computing projects. Reach out directly via email or phone!
+                            </p>
+
+                            <div class="space-y-3 pt-2">
+                                <!-- Email Box with 1-click Copy -->
+                                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Email</p>
+                                        <p class="text-sm font-bold text-white truncate">anweshamondal2809@gmail.com</p>
+                                    </div>
+                                    <button type="button" onclick="copyText('anweshamondal2809@gmail.com', 'Email copied to clipboard!')"
+                                        class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-purple-200 transition-colors shrink-0">
+                                        Copy
+                                    </button>
+                                </div>
+
+                                <!-- Phone Box with 1-click Copy -->
+                                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+                                    <div>
+                                        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Phone</p>
+                                        <p class="text-sm font-bold text-white">+91 93826 69194</p>
+                                    </div>
+                                    <button type="button" onclick="copyText('+91 93826 69194', 'Phone number copied!')"
+                                        class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-purple-200 transition-colors shrink-0">
+                                        Copy
+                                    </button>
+                                </div>
+
+                                <!-- Address Box -->
+                                <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                                    <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Address</p>
+                                    <p class="text-sm font-semibold text-slate-200 mt-0.5">Bhaduria, P.O. - Colony Ramchandrapur, North 24 Parganas</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Validated Message Form -->
+                        <div class="lg:col-span-7">
+                            <form id="contact-form" novalidate class="space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="sender-name" class="block text-xs font-semibold text-slate-300 mb-1.5">Your Name *</label>
+                                        <input type="text" id="sender-name" placeholder="Enter your full name"
+                                            class="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-500/30 transition-all">
+                                    </div>
+                                    <div>
+                                        <label for="sender-email" class="block text-xs font-semibold text-slate-300 mb-1.5">Email Address *</label>
+                                        <input type="email" id="sender-email" placeholder="you@company.com"
+                                            class="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-500/30 transition-all">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="sender-message" class="block text-xs font-semibold text-slate-300 mb-1.5">Message *</label>
+                                    <textarea id="sender-message" rows="4" placeholder="Write your message for Anwesha..."
+                                        class="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-500/30 transition-all resize-none"></textarea>
+                                </div>
+                                <button type="submit"
+                                    class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#667eea] via-[#764ba2] to-[#f093fb] text-white text-sm font-bold shadow-lg shadow-purple-500/30 hover:opacity-95 active:scale-95 transition-all">
+                                    Send Message
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ================================================================= -->
+        <!-- FOOTER                                                            -->
+        <!-- ================================================================= -->
+        <footer class="border-t border-white/10 bg-[#070714]/80 backdrop-blur-md mt-auto interactive-zone">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400">
+                <p>&copy; 2026 <strong class="text-white">Anwesha Mondal</strong>. Interactive 3D Motion Portfolio.</p>
+                <p class="text-xs text-purple-300">Diploma in Computer Science &amp; Technology</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: NOTES & TO-DO APP WITH LOCAL STORAGE                         -->
+    <!-- ===================================================================== -->
+    <div id="notes-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-3xl p-6 sm:p-8 border border-purple-400/30">
+            <div class="flex items-center justify-between gap-4 pb-4 border-b border-white/10 mb-6">
+                <div>
+                    <h3 class="text-xl font-extrabold text-white">Notes &amp; To-Do Manager</h3>
+                    <p class="text-xs text-slate-400">Saved automatically in browser localStorage</p>
+                </div>
+                <button type="button" onclick="closeAppModal('notes-modal')" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">Close</button>
+            </div>
+
+            <form id="modal-todo-form" class="flex flex-col sm:flex-row gap-2.5 mb-5">
+                <input type="text" id="modal-todo-input" placeholder="Add a new study note or task..."
+                    class="flex-grow px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-fuchsia-400">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white text-sm font-bold shrink-0">+ Save</button>
+            </form>
+
+            <ul id="modal-todo-list" class="space-y-2.5"></ul>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: INTERACTIVE PRODUCT STORE (FILTERING & SORTING)              -->
+    <!-- ===================================================================== -->
+    <div id="store-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-4xl max-h-[88vh] overflow-y-auto rounded-3xl p-6 sm:p-8 border border-fuchsia-400/30">
+            <div class="flex items-center justify-between gap-4 pb-4 border-b border-white/10 mb-5">
+                <div>
+                    <h3 class="text-xl font-extrabold text-white">Interactive Tech Product Store</h3>
+                    <p class="text-xs text-slate-400">Filter by category, max price &amp; sort by rating</p>
+                </div>
+                <button type="button" onclick="closeAppModal('store-modal')" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">Close</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                <select id="store-cat" class="px-3.5 py-2.5 rounded-xl bg-[#12142b] border border-white/15 text-sm text-white focus:outline-none">
+                    <option value="All">All Categories</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Audio">Audio</option>
+                    <option value="Workspace">Workspace</option>
+                </select>
+                <div class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10">
+                    <div class="flex justify-between text-[11px] text-slate-300 font-semibold">
+                        <span>Max Price</span>
+                        <span id="store-price-val" class="text-fuchsia-300">$500</span>
+                    </div>
+                    <input type="range" id="store-price" min="30" max="500" value="500" class="w-full accent-fuchsia-400">
+                </div>
+                <select id="store-sort" class="px-3.5 py-2.5 rounded-xl bg-[#12142b] border border-white/15 text-sm text-white focus:outline-none">
+                    <option value="rating-desc">Sort: Highest Rating</option>
+                    <option value="price-asc">Sort: Price Low → High</option>
+                    <option value="price-desc">Sort: Price High → Low</option>
+                </select>
+            </div>
+
+            <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: SMART GLASS CALCULATOR                                       -->
+    <!-- ===================================================================== -->
+    <div id="calc-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-sm rounded-3xl p-6 border border-indigo-400/35">
+            <div class="flex items-center justify-between gap-4 pb-3 border-b border-white/10 mb-4">
+                <div>
+                    <h3 class="text-lg font-extrabold text-white">Smart Calculator</h3>
+                    <p class="text-[11px] text-slate-400">Basic arithmetic &amp; quick history</p>
+                </div>
+                <button type="button" onclick="closeAppModal('calc-modal')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">Close</button>
+            </div>
+
+            <!-- Calculator Screen -->
+            <div class="rounded-2xl bg-[#090b1a] border border-white/10 p-4 mb-4 text-right overflow-hidden">
+                <p id="calc-history" class="text-xs text-slate-400 min-h-[18px] truncate"></p>
+                <p id="calc-display" class="text-3xl font-extrabold text-white mt-1 truncate">0</p>
+            </div>
+
+            <!-- Calculator Keypad (CSS Grid) -->
+            <div class="grid grid-cols-4 gap-2.5">
+                <button type="button" onclick="calcAction('AC')" class="py-3.5 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 font-bold text-sm transition-all active:scale-95">AC</button>
+                <button type="button" onclick="calcAction('DEL')" class="py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold text-sm transition-all active:scale-95">DEL</button>
+                <button type="button" onclick="calcInput('%')" class="py-3.5 rounded-2xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 font-bold text-sm transition-all active:scale-95">%</button>
+                <button type="button" onclick="calcInput('/')" class="py-3.5 rounded-2xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/30 text-purple-200 font-bold text-base transition-all active:scale-95">&divide;</button>
+
+                <button type="button" onclick="calcInput('7')" class="py-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white font-bold text-base transition-all active:scale-95">7</button>
+                <button type="button" onclick="calcInput('8')" class="py-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white font-bold text-base transition-all active:scale-95">8</button>
+                <button type="button" onclick="calcInput('9')" class="py-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white font-bold text-base transition-all active:scale-95">9</button>
+                <button type="button" onclick="calcInput('*')" class="py-3.5 rounded-2xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/30 text-purple-200 font-bold text-base transition-all active:scale-95">&times;</button>
+
+                <button type="button" onclick="calcInput('4')" class="py-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white font-bold text-base transition-all active:scale-95">4</button>
+                <button type="button" onclick="calcInput('5')" class="py-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white font-bold text-base transition-all active:scale-95">5</button>
+                <button type="button" onclick="calcInput('6')" class="py-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white font-bold text-base transition-all active:scale-95">6</button>
+                <button type="button" onclick="calcInput('-')" class="py-3.5 rounded-2xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/30 text-purple-200 font-bold text-base transition-all active:scale-95">&minus;</button>
+
+                <button type="button" onclick="calcInput('1')" class="py-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white font-bold text-base transition-all active:scale-95">1</button>
+                <button type="button" onclick="calcInput('2')" class="py-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white font-bold text-base transition-all active:scale-95">2</button>
+                <button type="button" onclick="calcInput('3')" class="py-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white font-bold text-base transition-all active:scale-95">3</button>
+                <button type="button" onclick="calcInput('+')" class="py-3.5 rounded-2xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/30 text-purple-200 font-bold text-base transition-all active:scale-95">+</button>
+
+                <button type="button" onclick="calcInput('0')" class="col-span-2 py-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white font-bold text-base transition-all active:scale-95">0</button>
+                <button type="button" onclick="calcInput('.')" class="py-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white font-bold text-base transition-all active:scale-95">.</button>
+                <button type="button" onclick="calcAction('=')" class="py-3.5 rounded-2xl bg-gradient-to-r from-[#667eea] via-[#764ba2] to-[#f093fb] text-white font-extrabold text-lg shadow-lg shadow-purple-500/30 hover:opacity-95 transition-all active:scale-95">=</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: CYBER PASSWORD GENERATOR & STRENGTH ANALYZER                 -->
+    <!-- ===================================================================== -->
+    <div id="pass-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-3xl p-6 border border-fuchsia-400/35">
+            <div class="flex items-center justify-between gap-4 pb-3 border-b border-white/10 mb-5">
+                <div>
+                    <h3 class="text-lg font-extrabold text-white">Cyber Password Studio</h3>
+                    <p class="text-[11px] text-slate-400">Generate secure passwords &amp; inspect strength</p>
+                </div>
+                <button type="button" onclick="closeAppModal('pass-modal')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">Close</button>
+            </div>
+
+            <!-- Generated Password Display -->
+            <div class="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-[#090b1a] border border-white/15 mb-4">
+                <code id="pass-output" class="text-sm sm:text-base font-bold text-fuchsia-200 tracking-wider break-all"></code>
+                <button type="button" onclick="copyGeneratedPassword()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white shrink-0">Copy</button>
+            </div>
+
+            <!-- Strength Meter -->
+            <div class="mb-5">
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span class="text-slate-400">Security Strength</span>
+                    <span id="pass-strength-label" class="text-emerald-300">Strong</span>
+                </div>
+                <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div id="pass-strength-bar" class="h-full w-4/5 bg-emerald-400 rounded-full transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="space-y-3 mb-5">
+                <div>
+                    <div class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                        <span>Password Length</span>
+                        <span id="pass-len-val" class="text-fuchsia-300">14</span>
+                    </div>
+                    <input type="range" id="pass-length" min="6" max="24" value="14" class="w-full accent-fuchsia-400">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 text-xs font-medium text-slate-200 pt-1">
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+                        <input type="checkbox" id="pass-upper" checked class="accent-fuchsia-400"> Uppercase (A-Z)
+                    </label>
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+                        <input type="checkbox" id="pass-lower" checked class="accent-fuchsia-400"> Lowercase (a-z)
+                    </label>
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+                        <input type="checkbox" id="pass-num" checked class="accent-fuchsia-400"> Numbers (0-9)
+                    </label>
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+                        <input type="checkbox" id="pass-sym" checked class="accent-fuchsia-400"> Symbols (!@#$)
+                    </label>
+                </div>
+            </div>
+
+            <button type="button" onclick="generatePassword()"
+                class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#667eea] via-[#764ba2] to-[#f093fb] text-white text-sm font-bold shadow-lg shadow-purple-500/25 hover:opacity-95 transition-all active:scale-95">
+                Generate New Password
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Toast Container (No alert() used) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: THREE.JS 3D SCENE, 3D TILT MOTION, TYPING & APPS          -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. UTILITY: TOAST NOTIFICATION & CLIPBOARD COPY (execCommand)
+        // =========================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : 'bg-gradient-to-r from-[#667eea] via-[#764ba2] to-[#f093fb] text-white';
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function copyText(text, successMsg) {
+            try {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('Could not copy automatically.', 'error');
+            }
+        }
+
+        // =========================================================================
+        // 2. MOBILE NAVIGATION & LOCAL PHOTO LOADER
+        // =========================================================================
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuOpenIcon = document.getElementById('menu-open-icon');
+        const menuCloseIcon = document.getElementById('menu-close-icon');
+
+        function toggleMobileMenu() {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden', !isHidden);
+            mobileMenu.classList.toggle('flex', isHidden);
+            menuOpenIcon.classList.toggle('hidden', isHidden);
+            menuCloseIcon.classList.toggle('hidden', !isHidden);
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (!mobileMenu.classList.contains('hidden')) toggleMobileMenu();
+            });
+        });
+
+        // Allow loading Anwesha's portrait instantaneously in Preview via Object URL
+        const photoUploadInput = document.getElementById('photo-upload-input');
+        const profilePhoto = document.getElementById('profile-photo');
+        photoUploadInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) {
+                const objectUrl = URL.createObjectURL(file);
+                profilePhoto.src = objectUrl;
+                showToast('Profile photo updated!', 'success');
+            }
+        });
+
+        // =========================================================================
+        // 3. TYPING MOTION EFFECT IN HERO
+        // =========================================================================
+        const roles = [
+            'Computer Science & Technology Student',
+            'Cyber Security Training Intern',
+            'Hacknex Hackathon Top 10 Finalist',
+            'Web & Automation Enthusiast'
+        ];
+        const typedRoleEl = document.getElementById('typed-role');
+        let roleIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function runTypingEffect() {
+            const current = roles[roleIndex];
+            if (isDeleting) {
+                charIndex--;
+                typedRoleEl.textContent = current.substring(0, charIndex);
+            } else {
+                charIndex++;
+                typedRoleEl.textContent = current.substring(0, charIndex);
+            }
+
+            let speed = isDeleting ? 40 : 70;
+            if (!isDeleting && charIndex === current.length) {
+                speed = 1800;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                roleIndex = (roleIndex + 1) % roles.length;
+                speed = 350;
+            }
+            setTimeout(runTypingEffect, speed);
+        }
+
+        // =========================================================================
+        // 4. INTERACTIVE 3D TILT CARDS + SCROLL REVEAL MOTION
+        // =========================================================================
+        function init3DTiltCards() {
+            const cards = document.querySelectorAll('[data-tilt]');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateX = ((y - centerY) / centerY) * -6;
+                    const rotateY = ((x - centerX) / centerX) * 6;
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.015, 1.015, 1.015)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                });
+            });
+        }
+
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // =========================================================================
+        // 5. CONTACT FORM VALIDATION
+        // =========================================================================
+        document.getElementById('contact-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const name = document.getElementById('sender-name').value.trim();
+            const email = document.getElementById('sender-email').value.trim();
+            const message = document.getElementById('sender-message').value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+            if (name.length < 2) {
+                showToast('Please enter your name.', 'error');
+                return;
+            }
+            if (!emailRegex.test(email)) {
+                showToast('Please enter a valid email address.', 'error');
+                return;
+            }
+            if (message.length < 5) {
+                showToast('Please write a short message.', 'error');
+                return;
+            }
+
+            showToast(`Thank you, ${name}! Your message to Anwesha was sent.`, 'success');
+            this.reset();
+        });
+
+        // =========================================================================
+        // 6. LAUNCHABLE LIVE APPS (LOCALSTORAGE NOTES + PRODUCT STORE)
+        // =========================================================================
+        function openAppModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAppModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // --- Notes / To-Do LocalStorage Logic ---
+        const ANWESHA_TASKS_KEY = 'anwesha_portfolio_tasks_v1';
+        let modalTasks = [
+            { id: 1, text: 'Complete Cyber Security internship documentation', done: true },
+            { id: 2, text: 'Prepare Diploma 5th Semester CS notes', done: false },
+            { id: 3, text: 'Update Hacknex Hackathon project demo', done: false }
+        ];
+        try {
+            const saved = localStorage.getItem(ANWESHA_TASKS_KEY);
+            if (saved) modalTasks = JSON.parse(saved);
+        } catch (err) {}
+
+        function renderModalTodos() {
+            const list = document.getElementById('modal-todo-list');
+            list.innerHTML = '';
+            modalTasks.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/10';
+                li.innerHTML = `
+                    <label class="flex items-center gap-3 cursor-pointer flex-1">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} class="w-4 h-4 accent-fuchsia-400">
+                        <span class="text-sm ${item.done ? 'line-through text-slate-400' : 'text-white'}">${item.text}</span>
+                    </label>
+                    <button type="button" class="text-xs font-bold text-rose-400 hover:text-rose-300">Remove</button>
+                `;
+                li.querySelector('input').addEventListener('change', () => {
+                    modalTasks = modalTasks.map(t => t.id === item.id ? { ...t, done: !t.done } : t);
+                    try { localStorage.setItem(ANWESHA_TASKS_KEY, JSON.stringify(modalTasks)); } catch (e) {}
+                    renderModalTodos();
+                });
+                li.querySelector('button').addEventListener('click', () => {
+                    modalTasks = modalTasks.filter(t => t.id !== item.id);
+                    try { localStorage.setItem(ANWESHA_TASKS_KEY, JSON.stringify(modalTasks)); } catch (e) {}
+                    renderModalTodos();
+                });
+                list.appendChild(li);
+            });
+        }
+
+        document.getElementById('modal-todo-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('modal-todo-input');
+            const text = input.value.trim();
+            if (!text) return;
+            modalTasks.unshift({ id: Date.now(), text, done: false });
+            try { localStorage.setItem(ANWESHA_TASKS_KEY, JSON.stringify(modalTasks)); } catch (err) {}
+            renderModalTodos();
+            input.value = '';
+            showToast('Saved to localStorage!');
+        });
+
+        // --- Product Store Filtering & Sorting ---
+        const storeItems = [
+            { name: 'Mechanical RGB Keyboard', category: 'Electronics', price: 119, rating: 4.8 },
+            { name: 'Noise-Cancelling Headphones', category: 'Audio', price: 249, rating: 4.9 },
+            { name: 'Ergonomic Laptop Stand', category: 'Workspace', price: 45, rating: 4.6 },
+            { name: '4K Coding Monitor', category: 'Electronics', price: 420, rating: 4.9 },
+            { name: 'Wireless Studio Earbuds', category: 'Audio', price: 135, rating: 4.5 },
+            { name: 'LED Desk Lamp', category: 'Workspace', price: 59, rating: 4.4 }
+        ];
+
+        function renderStore() {
+            const cat = document.getElementById('store-cat').value;
+            const maxP = Number(document.getElementById('store-price').value);
+            const sort = document.getElementById('store-sort').value;
+            document.getElementById('store-price-val').textContent = `$${maxP}`;
+
+            let list = storeItems.filter(p => (cat === 'All' || p.category === cat) && p.price <= maxP);
+            if (sort === 'rating-desc') list.sort((a, b) => b.rating - a.rating);
+            if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+            if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+
+            const grid = document.getElementById('store-grid');
+            grid.innerHTML = '';
+            list.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'p-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between gap-3';
+                div.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-[11px] font-bold">
+                            <span class="text-indigo-300">${p.category}</span>
+                            <span class="text-amber-300">★ ${p.rating}</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-white mt-1.5">${p.name}</h4>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                        <span class="text-lg font-extrabold gradient-text">$${p.price}</span>
+                        <button type="button" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white">Add</button>
+                    </div>
+                `;
+                div.querySelector('button').addEventListener('click', () => showToast(`Added ${p.name} to cart!`));
+                grid.appendChild(div);
+            });
+        }
+
+        document.getElementById('store-cat').addEventListener('change', renderStore);
+        document.getElementById('store-price').addEventListener('input', renderStore);
+        document.getElementById('store-sort').addEventListener('change', renderStore);
+
+        // --- Smart Glass Calculator Logic (Safe Arithmetic Parser without eval) ---
+        let calcExpr = '';
+        const calcDisplayEl = document.getElementById('calc-display');
+        const calcHistoryEl = document.getElementById('calc-history');
+
+        function updateCalcScreen() {
+            calcDisplayEl.textContent = calcExpr || '0';
+        }
+
+        function calcInput(val) {
+            const operators = ['+', '-', '*', '/', '%'];
+            const lastChar = calcExpr.slice(-1);
+
+            if (operators.includes(val)) {
+                if (!calcExpr && val !== '-') return;
+                if (operators.includes(lastChar)) {
+                    calcExpr = calcExpr.slice(0, -1) + val;
+                } else {
+                    calcExpr += val;
+                }
+            } else if (val === '.') {
+                // Prevent duplicate decimals inside the current number segment
+                const parts = calcExpr.split(/[+\-*/%]/);
+                if (parts[parts.length - 1].includes('.')) return;
+                calcExpr += calcExpr === '' || operators.includes(lastChar) ? '0.' : '.';
+            } else {
+                calcExpr += val;
+            }
+            updateCalcScreen();
+        }
+
+        function evaluateArithmetic(expression) {
+            // Tokenize numbers (including leading negative sign) and operators
+            const tokens = [];
+            let currentNum = '';
+            for (let i = 0; i < expression.length; i++) {
+                const ch = expression[i];
+                const isUnaryMinus = ch === '-' && (i === 0 || ['+', '-', '*', '/', '%'].includes(expression[i - 1]));
+                if ((ch >= '0' && ch <= '9') || ch === '.' || isUnaryMinus) {
+                    currentNum += ch;
+                } else if (['+', '-', '*', '/', '%'].includes(ch)) {
+                    if (currentNum !== '') {
+                        tokens.push(parseFloat(currentNum));
+                        currentNum = '';
+                    }
+                    tokens.push(ch);
+                }
+            }
+            if (currentNum !== '') tokens.push(parseFloat(currentNum));
+            if (tokens.length === 0) return 0;
+
+            // Pass 1: Multiplication, Division, Modulo
+            const pass1 = [tokens[0]];
+            for (let i = 1; i < tokens.length; i += 2) {
+                const op = tokens[i];
+                const next = tokens[i + 1];
+                if (typeof next !== 'number' || Number.isNaN(next)) break;
+
+                if (op === '*') {
+                    pass1[pass1.length - 1] *= next;
+                } else if (op === '/') {
+                    if (next === 0) throw new Error('Division by zero');
+                    pass1[pass1.length - 1] /= next;
+                } else if (op === '%') {
+                    pass1[pass1.length - 1] = (pass1[pass1.length - 1] * next) / 100;
+                } else {
+                    pass1.push(op, next);
+                }
+            }
+
+            // Pass 2: Addition & Subtraction
+            let result = pass1[0];
+            for (let i = 1; i < pass1.length; i += 2) {
+                const op = pass1[i];
+                const next = pass1[i + 1];
+                if (op === '+') result += next;
+                if (op === '-') result -= next;
+            }
+            return Number(result.toFixed(8));
+        }
+
+        function calcAction(action) {
+            if (action === 'AC') {
+                calcExpr = '';
+                calcHistoryEl.textContent = '';
+                updateCalcScreen();
+            } else if (action === 'DEL') {
+                calcExpr = calcExpr.slice(0, -1);
+                updateCalcScreen();
+            } else if (action === '=') {
+                if (!calcExpr) return;
+                try {
+                    const cleaned = calcExpr.replace(/[+\-*/%]+$/, '');
+                    const ans = evaluateArithmetic(cleaned);
+                    calcHistoryEl.textContent = `${cleaned} =`;
+                    calcExpr = String(ans);
+                    updateCalcScreen();
+                } catch (err) {
+                    calcHistoryEl.textContent = 'Error';
+                    calcExpr = '';
+                    calcDisplayEl.textContent = 'Cannot divide by 0';
+                }
+            }
+        }
+
+        // --- Cyber Password Generator & Strength Analyzer Logic ---
+        function generatePassword() {
+            const len = Number(document.getElementById('pass-length').value);
+            document.getElementById('pass-len-val').textContent = len;
+
+            const useUpper = document.getElementById('pass-upper').checked;
+            const useLower = document.getElementById('pass-lower').checked;
+            const useNum = document.getElementById('pass-num').checked;
+            const useSym = document.getElementById('pass-sym').checked;
+
+            let pool = '';
+            let variety = 0;
+            if (useUpper) { pool += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; variety++; }
+            if (useLower) { pool += 'abcdefghijklmnopqrstuvwxyz'; variety++; }
+            if (useNum) { pool += '0123456789'; variety++; }
+            if (useSym) { pool += '!@#$%^&*()_+-=[]{}'; variety++; }
+
+            if (!pool) {
+                document.getElementById('pass-lower').checked = true;
+                pool = 'abcdefghijklmnopqrstuvwxyz';
+                variety = 1;
+            }
+
+            let generated = '';
+            for (let i = 0; i < len; i++) {
+                generated += pool.charAt(Math.floor(Math.random() * pool.length));
+            }
+
+            document.getElementById('pass-output').textContent = generated;
+
+            // Update visual strength bar
+            const bar = document.getElementById('pass-strength-bar');
+            const label = document.getElementById('pass-strength-label');
+            const score = (len >= 12 ? 2 : len >= 8 ? 1 : 0) + variety;
+
+            if (score >= 5) {
+                label.textContent = 'Very Strong';
+                label.className = 'text-emerald-300 font-bold';
+                bar.className = 'h-full w-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-300';
+            } else if (score >= 3) {
+                label.textContent = 'Moderate';
+                label.className = 'text-amber-300 font-bold';
+                bar.className = 'h-full w-2/3 bg-amber-400 rounded-full transition-all duration-300';
+            } else {
+                label.textContent = 'Weak';
+                label.className = 'text-rose-400 font-bold';
+                bar.className = 'h-full w-1/3 bg-rose-500 rounded-full transition-all duration-300';
+            }
+        }
+
+        function copyGeneratedPassword() {
+            const pass = document.getElementById('pass-output').textContent;
+            if (pass) copyText(pass, 'Generated password copied!');
+        }
+
+        ['pass-length', 'pass-upper', 'pass-lower', 'pass-num', 'pass-sym'].forEach(id => {
+            document.getElementById(id).addEventListener('input', generatePassword);
+        });
+
+        // =========================================================================
+        // 7. REAL-TIME THREE.JS 3D GRAPHICAL UNIVERSE (INTERACTIVE CAMERA)
+        // =========================================================================
+        function initThreeJS3DScene() {
+            try {
+                if (typeof THREE === 'undefined') return;
+
+                const canvas = document.getElementById('bg-3d-canvas');
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+                camera.position.z = 16;
+
+                const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                renderer.setSize(window.innerWidth, window.innerHeight);
+
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+                scene.add(ambientLight);
+
+                const pointLight1 = new THREE.PointLight(0x667eea, 2.2, 60);
+                pointLight1.position.set(10, 10, 12);
+                scene.add(pointLight1);
+
+                const pointLight2 = new THREE.PointLight(0xf093fb, 2.2, 60);
+                pointLight2.position.set(-12, -8, 10);
+                scene.add(pointLight2);
+
+                // Central 3D Hero Sculpture Group (Interactive Floating Crystal + Orbital Rings)
+                const coreGroup = new THREE.Group();
+                coreGroup.position.set(3.2, 0.5, -2);
+                scene.add(coreGroup);
+
+                // Outer Wireframe Icosahedron
+                const icoGeo = new THREE.IcosahedronGeometry(3.4, 1);
+                const icoMat = new THREE.MeshStandardMaterial({
+                    color: 0x818cf8,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.35
+                });
+                const icoMesh = new THREE.Mesh(icoGeo, icoMat);
+                coreGroup.add(icoMesh);
+
+                // Glowing Inner Octahedron
+                const innerGeo = new THREE.OctahedronGeometry(1.7, 0);
+                const innerMat = new THREE.MeshStandardMaterial({
+                    color: 0xf093fb,
+                    emissive: 0x764ba2,
+                    emissiveIntensity: 0.75,
+                    roughness: 0.2,
+                    metalness: 0.8,
+                    transparent: true,
+                    opacity: 0.85
+                });
+                const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+                coreGroup.add(innerMesh);
+
+                // Orbital Torus Ring 1
+                const torusGeo1 = new THREE.TorusGeometry(4.8, 0.04, 16, 100);
+                const torusMat1 = new THREE.MeshBasicMaterial({ color: 0x667eea, transparent: true, opacity: 0.45 });
+                const torus1 = new THREE.Mesh(torusGeo1, torusMat1);
+                torus1.rotation.x = Math.PI / 3;
+                coreGroup.add(torus1);
+
+                // Orbital Torus Ring 2
+                const torusGeo2 = new THREE.TorusGeometry(5.6, 0.03, 16, 100);
+                const torusMat2 = new THREE.MeshBasicMaterial({ color: 0xf093fb, transparent: true, opacity: 0.35 });
+                const torus2 = new THREE.Mesh(torusGeo2, torusMat2);
+                torus2.rotation.y = Math.PI / 3;
+                coreGroup.add(torus2);
+
+                // Floating 3D Gradient Star / Cyber-Node Particle Field
+                const particleCount = 1300;
+                const positions = new Float32Array(particleCount * 3);
+                const colors = new Float32Array(particleCount * 3);
+                const palette = [
+                    new THREE.Color(0x667eea),
+                    new THREE.Color(0x764ba2),
+                    new THREE.Color(0xf093fb),
+                    new THREE.Color(0x38bdf8)
+                ];
+
+                for (let i = 0; i < particleCount; i++) {
+                    positions[i * 3] = (Math.random() - 0.5) * 55;
+                    positions[i * 3 + 1] = (Math.random() - 0.5) * 45;
+                    positions[i * 3 + 2] = (Math.random() - 0.5) * 40;
+
+                    const c = palette[Math.floor(Math.random() * palette.length)];
+                    colors[i * 3] = c.r;
+                    colors[i * 3 + 1] = c.g;
+                    colors[i * 3 + 2] = c.b;
+                }
+
+                const particlesGeo = new THREE.BufferGeometry();
+                particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+                const particlesMat = new THREE.PointsMaterial({
+                    size: 0.14,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.8
+                });
+
+                const particleField = new THREE.Points(particlesGeo, particlesMat);
+                scene.add(particleField);
+
+                // Interactive Mouse Camera Angle & Drag Control
+                let isDragging = false;
+                let prevMouseX = 0;
+                let prevMouseY = 0;
+                let targetRotX = 0;
+                let targetRotY = 0;
+                let mouseParallaxX = 0;
+                let mouseParallaxY = 0;
+
+                window.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    prevMouseX = e.clientX;
+                    prevMouseY = e.clientY;
+                });
+
+                window.addEventListener('mouseup', () => {
+                    isDragging = false;
+                });
+
+                window.addEventListener('mousemove', (e) => {
+                    mouseParallaxX = (e.clientX / window.innerWidth - 0.5) * 2;
+                    mouseParallaxY = (e.clientY / window.innerHeight - 0.5) * 2;
+
+                    if (isDragging) {
+                        const dx = e.clientX - prevMouseX;
+                        const dy = e.clientY - prevMouseY;
+                        targetRotY += dx * 0.006;
+                        targetRotX += dy * 0.006;
+                        prevMouseX = e.clientX;
+                        prevMouseY = e.clientY;
+                    }
+                });
+
+                // Responsive Canvas Resizing
+                function handleResize() {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+
+                    // Center 3D sculpture on smaller screens
+                    if (window.innerWidth < 1024) {
+                        coreGroup.position.set(0, 1.5, -4);
+                    } else {
+                        coreGroup.position.set(3.2, 0.5, -2);
+                    }
+                }
+                window.addEventListener('resize', handleResize);
+                handleResize();
+
+                // Animation Loop
+                const clock = new THREE.Clock();
+                function animate() {
+                    requestAnimationFrame(animate);
+                    const elapsed = clock.getElapsedTime();
+                    const scrollRatio = window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight);
+
+                    // Continuous smooth 3D sculpture motion
+                    icoMesh.rotation.x = elapsed * 0.18 + targetRotX;
+                    icoMesh.rotation.y = elapsed * 0.25 + targetRotY;
+
+                    innerMesh.rotation.x = -elapsed * 0.4;
+                    innerMesh.rotation.y = -elapsed * 0.3;
+                    innerMesh.scale.setScalar(1 + Math.sin(elapsed * 2) * 0.06);
+
+                    torus1.rotation.z = elapsed * 0.2;
+                    torus2.rotation.x = elapsed * 0.15;
+
+                    // Particle constellation gentle drift + scroll parallax
+                    particleField.rotation.y = elapsed * 0.03 + targetRotY * 0.4;
+                    particleField.rotation.x = scrollRatio * 0.8 + targetRotX * 0.4;
+
+                    // Smooth camera parallax following pointer
+                    camera.position.x += (mouseParallaxX * 1.4 - camera.position.x) * 0.04;
+                    camera.position.y += (-mouseParallaxY * 1.0 - scrollRatio * 2.5 - camera.position.y) * 0.04;
+                    camera.lookAt(0, -scrollRatio * 1.5, 0);
+
+                    renderer.render(scene, camera);
+                }
+
+                animate();
+            } catch (err) {
+                console.warn('3D WebGL initialization skipped:', err);
+            }
+        }
+
+        // Start animations and initialize modules on window load
+        window.onload = function () {
+            initThreeJS3DScene();
+            runTypingEffect();
+            init3DTiltCards();
+            initScrollReveal();
+            renderModalTodos();
+            renderStore();
+            generatePassword();
+        };
+    </script>
+</body>
+
+</html>
