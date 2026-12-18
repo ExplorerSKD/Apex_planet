@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VELORA — Performance-optimized, cross-browser compatible full-featured e-commerce and tech journal capstone web application.">
+    <title>VELORA — Professional E-Commerce Capstone</title>
+
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Preconnect & Load Inter Font for optimized typography loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Configure Custom Professional Editorial Color System -->
+    <!-- Palette: Warm Alabaster (#F8F7F4), Deep Forest Emerald (#0F3D3E), Terracotta Amber (#C87D4B), Charcoal (#18181B) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        ivory: '#F8F7F4',
+                        sand: '#EFECE6',
+                        forest: {
+                            DEFAULT: '#0F3D3E',
+                            dark: '#092829',
+                            light: '#1B5E60',
+                            soft: '#E6F0F0'
+                        },
+                        terracotta: {
+                            DEFAULT: '#C87D4B',
+                            dark: '#A96335',
+                            soft: '#FAF0E8'
+                        },
+                        ink: '#18181B'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Cross-Browser Compatibility, Performance & Accessibility Styles -->
+    <style>
+        /* Normalize touch highlights and scrolling across Safari, Chrome, Firefox & Mobile */
+        html {
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #F8F7F4;
+            color: #18181B;
+            overflow-x: hidden;
+        }
+
+        /* Cross-browser backdrop blur with Safari -webkit- prefix and solid fallback */
+        .glass-header {
+            background-color: rgba(248, 247, 244, 0.94);
+        }
+
+        @supports ((-webkit-backdrop-filter: blur(12px)) or (backdrop-filter: blur(12px))) {
+            .glass-header {
+                background-color: rgba(248, 247, 244, 0.84);
+                -webkit-backdrop-filter: blur(14px);
+                backdrop-filter: blur(14px);
+            }
+        }
+
+        /* Smooth lazy-loaded image fade-in for perceived performance */
+        .lazy-img {
+            opacity: 0;
+            -webkit-transition: opacity 0.45s ease-out, -webkit-transform 0.5s ease;
+            transition: opacity 0.45s ease-out, transform 0.5s ease;
+        }
+
+        .lazy-img.loaded {
+            opacity: 1;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #EFECE6;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #0F3D3E;
+            border-radius: 999px;
+        }
+
+        /* Respect user system preference for reduced motion (Cross-browser A11y) */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-forest selection:text-white">
+
+    <!-- ===================================================================== -->
+    <!-- TOP ANNOUNCEMENT BAR (With 1-Click Promo Code Copy)                   -->
+    <!-- ===================================================================== -->
+    <div class="bg-forest text-white text-xs py-2.5 px-4">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <p class="font-medium tracking-wide text-forest-soft">
+                Complimentary express shipping on orders over <span class="text-white font-semibold">$150</span>
+            </p>
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="copyPromoCode()"
+                    class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg font-semibold text-white transition-colors">
+                    <span>Code: SAVE10</span>
+                    <span class="text-terracotta-soft text-[10px] uppercase tracking-wider">(Copy)</span>
+                </button>
+                <button type="button" onclick="openAuditModal()"
+                    class="hidden sm:inline-flex items-center gap-1.5 text-forest-soft hover:text-white underline underline-offset-4 transition-colors">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span>Performance &amp; Compatibility Audit</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- STICKY NAVIGATION HEADER (Clean Text-Only Brand Logo)                 -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 glass-header border-b border-stone-200/80">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Minimalist Brand Wordmark -->
+            <a href="#top" class="text-xl sm:text-2xl font-extrabold tracking-[0.22em] text-forest focus:outline-none">
+                VELORA
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-stone-600">
+                <a href="#catalog" class="hover:text-forest transition-colors">Shop Catalog</a>
+                <a href="#featured" class="hover:text-forest transition-colors">Collections</a>
+                <a href="#journal" class="hover:text-forest transition-colors">Design Journal</a>
+                <a href="#optimization" class="hover:text-forest transition-colors">Performance</a>
+                <a href="#support" class="hover:text-forest transition-colors">Support</a>
+            </div>
+
+            <!-- Action Controls: Wishlist, Cart Drawer, Mobile Menu -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Wishlist Filter Toggle -->
+                <button id="wishlist-toggle-btn" type="button" aria-label="View Saved Wishlist"
+                    class="relative p-2.5 rounded-xl text-stone-700 hover:bg-sand hover:text-forest transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    <span id="wishlist-count-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-terracotta text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                </button>
+
+                <!-- Shopping Cart Button -->
+                <button id="cart-open-btn" type="button" aria-label="Open Shopping Cart"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-forest hover:bg-forest-dark text-white text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    <span class="hidden sm:inline">Bag</span>
+                    <span id="cart-count-badge" class="px-1.5 py-0.5 rounded-md bg-white/20 text-[11px] font-bold">0</span>
+                </button>
+
+                <!-- Mobile Hamburger Toggle -->
+                <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu"
+                    class="md:hidden p-2.5 rounded-xl text-stone-700 hover:bg-sand focus:outline-none focus:ring-2 focus:ring-forest">
+                    <svg id="menu-icon-open" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <svg id="menu-icon-close" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden bg-ivory border-t border-stone-200 px-4 py-4 flex-col gap-1.5 shadow-lg">
+            <a href="#catalog" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-sand hover:text-forest">Shop Catalog</a>
+            <a href="#featured" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-sand hover:text-forest">Collections</a>
+            <a href="#journal" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-sand hover:text-forest">Design Journal</a>
+            <a href="#optimization" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-sand hover:text-forest">Performance &amp; Compatibility</a>
+            <a href="#support" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-sand hover:text-forest">Support</a>
+            <button type="button" onclick="openAuditModal()" class="mt-2 w-full py-2.5 rounded-xl bg-forest-soft text-forest text-xs font-bold text-center">
+                Open Live Performance Audit
+            </button>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- HERO SECTION: EDITORIAL FLAGSHIP SHOWCASE                             -->
+    <!-- ===================================================================== -->
+    <section id="top" class="relative overflow-hidden py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+            <!-- Left Editorial Copy (7 Columns) -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-forest-soft border border-forest/15 text-forest text-xs font-semibold tracking-wide">
+                    <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                    <span>Capstone Web Application • Fast, Responsive &amp; Cross-Browser</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink leading-[1.08]">
+                    Precision Crafted Tech for <span class="text-forest">Modern Spaces.</span>
+                </h1>
+
+                <p class="text-base sm:text-lg text-stone-600 leading-relaxed max-w-2xl">
+                    Discover curated workspace essentials, studio acoustics, and minimalist smart home objects—engineered inside a performance-optimized, zero-bloat web storefront.
+                </p>
+
+                <!-- Hero Actions -->
+                <div class="flex flex-wrap items-center gap-3.5 pt-1">
+                    <a href="#catalog"
+                        class="px-7 py-3.5 rounded-2xl bg-forest hover:bg-forest-dark text-white text-sm font-semibold shadow-md shadow-forest/20 transition-all active:scale-95">
+                        Explore Catalog
+                    </a>
+                    <a href="#optimization"
+                        class="px-7 py-3.5 rounded-2xl bg-white hover:bg-sand text-ink border border-stone-300 text-sm font-semibold transition-all active:scale-95">
+                        View Optimization Metrics
+                    </a>
+                </div>
+
+                <!-- Trust & Speed Metrics Bar -->
+                <div class="grid grid-cols-3 gap-4 pt-6 border-t border-stone-200 max-w-lg">
+                    <div>
+                        <p id="hero-load-metric" class="text-xl sm:text-2xl font-extrabold text-forest">-- ms</p>
+                        <p class="text-xs text-stone-500 mt-0.5">Measured Page Load</p>
+                    </div>
+                    <div>
+                        <p class="text-xl sm:text-2xl font-extrabold text-forest">100%</p>
+                        <p class="text-xs text-stone-500 mt-0.5">Lazy-Loaded Media</p>
+                    </div>
+                    <div>
+                        <p class="text-xl sm:text-2xl font-extrabold text-terracotta">4.9 ★</p>
+                        <p class="text-xs text-stone-500 mt-0.5">Customer Rating</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Flagship Product Feature Card (5 Columns) -->
+            <div class="lg:col-span-5">
+                <div class="relative bg-white rounded-3xl p-4 sm:p-5 border border-stone-200/90 shadow-xl shadow-stone-900/5">
+                    <div class="relative rounded-2xl overflow-hidden bg-sand aspect-[4/3]">
+                        <!-- High-priority above-the-fold hero image uses fetchpriority="high" -->
+                        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80"
+                            alt="VELORA Studio Reference Headphones"
+                            fetchpriority="high"
+                            decoding="async"
+                            onerror="this.onerror=null; this.src='https://placehold.co/900x675/0F3D3E/F8F7F4?text=VELORA+Studio+Headphones';"
+                            class="w-full h-full object-cover">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-forest text-xs font-bold shadow-sm">
+                            Flagship Edition
+                        </span>
+                    </div>
+
+                    <div class="pt-4 flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-terracotta">Studio Audio</p>
+                            <h2 class="text-lg font-bold text-ink mt-0.5">Aero One ANC Headphones</h2>
+                            <p class="text-sm font-bold text-forest mt-0.5">$289.00</p>
+                        </div>
+                        <button type="button" onclick="addToCart(1)"
+                            class="px-5 py-3 rounded-2xl bg-terracotta hover:bg-terracotta-dark text-white text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95 shrink-0">
+                            + Add to Bag
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CONTENT AREA                                                     -->
+    <!-- ===================================================================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 space-y-20 pb-20">
+
+        <!-- ================================================================= -->
+        <!-- STEP 1: FULL DYNAMIC E-COMMERCE CATALOG (SEARCH, FILTER, SORT)    -->
+        <!-- ================================================================= -->
+        <section id="catalog" class="scroll-mt-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-terracotta">Curated Storefront</span>
+                    <h2 class="text-3xl font-extrabold text-ink mt-1">Shop the Collection</h2>
+                </div>
+                <p id="catalog-result-count" class="text-sm font-medium text-stone-500">Showing 8 curated products</p>
+            </div>
+
+            <!-- Interactive Filter & Debounced Search Toolbar -->
+            <div class="bg-white rounded-3xl border border-stone-200/90 p-4 sm:p-5 shadow-sm mb-8 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <!-- Debounced Search Input -->
+                    <div class="md:col-span-5 relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="search" id="search-input" placeholder="Search headphones, desk lamps, keyboards..."
+                            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm text-ink placeholder-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest transition-all">
+                    </div>
+
+                    <!-- Max Price Slider -->
+                    <div class="md:col-span-4 px-3 py-1.5 rounded-xl bg-ivory border border-stone-200">
+                        <div class="flex items-center justify-between text-xs font-semibold text-stone-600 mb-1">
+                            <span>Max Price</span>
+                            <span id="price-slider-label" class="text-forest font-bold">$500</span>
+                        </div>
+                        <input type="range" id="price-slider" min="50" max="500" step="10" value="500"
+                            aria-label="Filter by maximum price"
+                            class="w-full accent-forest cursor-pointer">
+                    </div>
+
+                    <!-- Sort Selector -->
+                    <div class="md:col-span-3">
+                        <select id="sort-select" aria-label="Sort products"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm font-medium text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest">
+                            <option value="featured">Sort: Featured</option>
+                            <option value="rating-desc">Sort: Highest Rated</option>
+                            <option value="price-asc">Sort: Price Low → High</option>
+                            <option value="price-desc">Sort: Price High → Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div id="category-pills" class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button" data-category="All" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-forest text-white transition-all">All Products</button>
+                    <button type="button" data-category="Audio" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-ivory text-stone-600 hover:bg-sand transition-all">Audio</button>
+                    <button type="button" data-category="Workspace" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-ivory text-stone-600 hover:bg-sand transition-all">Workspace</button>
+                    <button type="button" data-category="Smart Home" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-ivory text-stone-600 hover:bg-sand transition-all">Smart Home</button>
+                    <button type="button" data-category="Wearables" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-ivory text-stone-600 hover:bg-sand transition-all">Wearables</button>
+                    <button type="button" data-category="Wishlist" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-terracotta-soft text-terracotta-dark hover:bg-terracotta hover:text-white transition-all">Saved Wishlist</button>
+                </div>
+            </div>
+
+            <!-- Dynamic Responsive Product Grid (Batch Rendered via DocumentFragment) -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Products injected dynamically by JS with native lazy loading -->
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- EDITORIAL FEATURED BANNER (COLLECTIONS)                           -->
+        <!-- ================================================================= -->
+        <section id="featured" class="scroll-mt-24">
+            <div class="rounded-3xl bg-forest text-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center shadow-xl shadow-forest/15">
+                <div class="lg:col-span-7 p-8 sm:p-12 space-y-5">
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-terracotta-soft text-xs font-bold uppercase tracking-widest">
+                        Seasonal Curation
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight">
+                        The Minimalist Studio Bundle — Save 10% Today
+                    </h2>
+                    <p class="text-sm sm:text-base text-forest-soft leading-relaxed max-w-xl">
+                        Pair acoustic clarity with tactile workspace ergonomics. Use promo code <strong class="text-white">SAVE10</strong> inside your shopping bag to unlock instant checkout savings.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button type="button" onclick="copyPromoCode()"
+                            class="px-6 py-3 rounded-2xl bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold transition-all active:scale-95">
+                            Copy Promo Code: SAVE10
+                        </button>
+                        <button type="button" onclick="openCartDrawer()"
+                            class="px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/20 transition-all active:scale-95">
+                            Review Your Bag
+                        </button>
+                    </div>
+                </div>
+                <div class="lg:col-span-5 h-64 lg:h-full bg-forest-dark">
+                    <img src="https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fit=crop&w=900&q=80"
+                        alt="Minimalist Desk Setup"
+                        loading="lazy"
+                        decoding="async"
+                        onerror="this.onerror=null; this.src='https://placehold.co/800x600/092829/F8F7F4?text=Studio+Workspace';"
+                        class="lazy-img w-full h-full object-cover">
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- DESIGN JOURNAL / MINI-BLOG SECTION (INTEGRATED CAPSTONE FEATURE)  -->
+        <!-- ================================================================= -->
+        <section id="journal" class="scroll-mt-24">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-terracotta">Editorial Stories</span>
+                    <h2 class="text-3xl font-extrabold text-ink mt-1">The VELORA Journal</h2>
+                </div>
+                <p class="text-sm text-stone-500">Click any article to read in the distraction-free modal</p>
+            </div>
+
+            <div id="journal-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Articles injected dynamically by JavaScript -->
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- STEP 2 & STEP 3: PERFORMANCE & CROSS-BROWSER COMPATIBILITY HUB    -->
+        <!-- ================================================================= -->
+        <section id="optimization" class="scroll-mt-24">
+            <div class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-10 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-stone-200 mb-8">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-forest">Engineering Standards</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-ink mt-1">Performance &amp; Compatibility Architecture</h2>
+                    </div>
+                    <button type="button" onclick="openAuditModal()"
+                        class="self-start md:self-auto px-5 py-2.5 rounded-xl bg-forest-soft hover:bg-forest text-forest hover:text-white text-xs font-bold transition-colors">
+                        Run Live Browser Diagnostics
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Optimization Pillar 1 -->
+                    <div class="p-6 rounded-2xl bg-ivory border border-stone-200/80 space-y-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-forest text-white flex items-center justify-center font-bold text-sm">01</div>
+                        <h3 class="text-base font-bold text-ink">Lazy Loading &amp; Zero-Bloat Assets</h3>
+                        <p class="text-sm text-stone-600 leading-relaxed">
+                            Below-the-fold catalog and journal images use native <code class="text-forest font-semibold">loading="lazy"</code>, <code class="text-forest font-semibold">decoding="async"</code>, and an IntersectionObserver fade-in to prioritize fast initial paint.
+                        </p>
+                    </div>
+
+                    <!-- Optimization Pillar 2 -->
+                    <div class="p-6 rounded-2xl bg-ivory border border-stone-200/80 space-y-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-terracotta text-white flex items-center justify-center font-bold text-sm">02</div>
+                        <h3 class="text-base font-bold text-ink">Minimal HTTP Requests &amp; Batch DOM</h3>
+                        <p class="text-sm text-stone-600 leading-relaxed">
+                            All UI icons are lightweight inline SVGs (eliminating icon-font requests), search input is debounced by 180ms, and catalog cards render in a single <code class="text-forest font-semibold">DocumentFragment</code> pass.
+                        </p>
+                    </div>
+
+                    <!-- Optimization Pillar 3 -->
+                    <div class="p-6 rounded-2xl bg-ivory border border-stone-200/80 space-y-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-ink text-white flex items-center justify-center font-bold text-sm">03</div>
+                        <h3 class="text-base font-bold text-ink">Cross-Browser &amp; Mobile Verified</h3>
+                        <p class="text-sm text-stone-600 leading-relaxed">
+                            Uses <code class="text-forest font-semibold">@supports</code> feature queries, Safari <code class="text-forest font-semibold">-webkit-</code> prefixes, <code class="text-forest font-semibold">prefers-reduced-motion</code>, and touch-safe targets for Chrome, Firefox, Safari, and mobile viewports.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- CUSTOMER SUPPORT & NEWSLETTER (VALIDATED FORM)                    -->
+        <!-- ================================================================= -->
+        <section id="support" class="scroll-mt-24">
+            <div class="bg-sand rounded-3xl p-6 sm:p-10 border border-stone-200/90 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-6 space-y-3">
+                    <span class="text-xs font-bold uppercase tracking-widest text-terracotta">Stay Updated</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-ink">Join the VELORA Dispatch</h2>
+                    <p class="text-sm text-stone-600 leading-relaxed">
+                        Receive product launch invitations, workspace design guides, and exclusive member discounts—no spam, unsubscribe anytime.
+                    </p>
+                </div>
+
+                <form id="newsletter-form" novalidate class="lg:col-span-6 space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="email" id="newsletter-email" placeholder="Enter your email address"
+                            class="flex-grow px-4 py-3.5 rounded-2xl bg-white border border-stone-300 text-sm text-ink placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest">
+                        <button type="submit"
+                            class="px-6 py-3.5 rounded-2xl bg-forest hover:bg-forest-dark text-white text-sm font-semibold shadow-sm transition-all active:scale-95 shrink-0">
+                            Subscribe
+                        </button>
+                    </div>
+                    <p id="newsletter-feedback" class="text-xs font-medium min-h-[16px] text-stone-500"></p>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PROFESSIONAL FOOTER                                                   -->
+    <!-- ===================================================================== -->
+    <footer class="bg-ink text-stone-300 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
+            <div class="space-y-3">
+                <p class="text-xl font-extrabold tracking-[0.22em] text-white">VELORA</p>
+                <p class="text-xs text-stone-400 leading-relaxed">
+                    A comprehensive capstone e-commerce &amp; editorial web application engineered for speed, elegance, and universal browser compatibility.
+                </p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-3 text-xs uppercase tracking-wider">Categories</h4>
+                <ul class="space-y-2 text-xs text-stone-400">
+                    <li><a href="#catalog" onclick="selectCategory('Audio')" class="hover:text-white transition-colors">Studio Audio</a></li>
+                    <li><a href="#catalog" onclick="selectCategory('Workspace')" class="hover:text-white transition-colors">Workspace Tools</a></li>
+                    <li><a href="#catalog" onclick="selectCategory('Smart Home')" class="hover:text-white transition-colors">Smart Home</a></li>
+                    <li><a href="#catalog" onclick="selectCategory('Wearables')" class="hover:text-white transition-colors">Wearables</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-3 text-xs uppercase tracking-wider">Engineering</h4>
+                <ul class="space-y-2 text-xs text-stone-400">
+                    <li><button type="button" onclick="openAuditModal()" class="hover:text-white transition-colors">Live Performance Metrics</button></li>
+                    <li><a href="#optimization" class="hover:text-white transition-colors">Lazy Loading Strategy</a></li>
+                    <li><a href="#optimization" class="hover:text-white transition-colors">Cross-Browser Support</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-3 text-xs uppercase tracking-wider">Browser Verified</h4>
+                <div class="flex flex-wrap gap-2 text-[11px]">
+                    <span class="px-2.5 py-1 rounded-lg bg-white/10 text-stone-200">Chrome</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white/10 text-stone-200">Firefox</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white/10 text-stone-200">Safari</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white/10 text-stone-200">Edge &amp; Mobile</span>
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-white/10 py-5 px-4 text-center text-xs text-stone-500">
+            &copy; 2026 VELORA Studio. Final Capstone Project &amp; Optimization Showcase.
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE-OVER SHOPPING CART DRAWER                                       -->
+    <!-- ===================================================================== -->
+    <div id="cart-backdrop" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm transition-opacity">
+        <aside id="cart-drawer" class="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
+            <!-- Drawer Header -->
+            <div class="px-6 py-5 border-b border-stone-200 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-extrabold text-ink">Your Shopping Bag</h3>
+                    <p id="cart-drawer-subtitle" class="text-xs text-stone-500">0 items selected</p>
+                </div>
+                <button type="button" onclick="closeCartDrawer()" aria-label="Close Cart"
+                    class="p-2 rounded-xl text-stone-500 hover:bg-sand hover:text-ink transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Cart Line Items -->
+            <div id="cart-items-container" class="flex-grow overflow-y-auto p-6 space-y-4">
+                <!-- Cart items rendered dynamically -->
+            </div>
+
+            <!-- Cart Summary & Promo Footer -->
+            <div class="p-6 border-t border-stone-200 bg-ivory space-y-4">
+                <!-- Promo Code Input -->
+                <div class="flex gap-2">
+                    <input type="text" id="promo-input" placeholder="Promo code (try SAVE10)"
+                        class="flex-grow px-3.5 py-2 rounded-xl bg-white border border-stone-300 text-xs font-medium text-ink focus:outline-none focus:border-forest">
+                    <button type="button" onclick="applyPromoCode()"
+                        class="px-4 py-2 rounded-xl bg-ink hover:bg-stone-800 text-white text-xs font-semibold transition-colors">
+                        Apply
+                    </button>
+                </div>
+
+                <!-- Totals Breakdown -->
+                <div class="space-y-1.5 text-sm">
+                    <div class="flex justify-between text-stone-600">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal" class="font-semibold text-ink">$0.00</span>
+                    </div>
+                    <div id="cart-discount-row" class="hidden flex justify-between text-emerald-700 text-xs font-semibold">
+                        <span>Promo Discount (10%)</span>
+                        <span id="cart-discount-val">-$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-stone-600 text-xs">
+                        <span>Express Shipping</span>
+                        <span id="cart-shipping" class="font-semibold text-forest">Free</span>
+                    </div>
+                    <div class="flex justify-between text-base font-extrabold text-ink pt-2 border-t border-stone-200">
+                        <span>Total</span>
+                        <span id="cart-total">$0.00</span>
+                    </div>
+                </div>
+
+                <button id="checkout-btn" type="button" onclick="openCheckoutModal()"
+                    class="w-full py-3.5 rounded-2xl bg-forest hover:bg-forest-dark disabled:opacity-40 text-white text-sm font-bold shadow-md transition-all active:scale-95">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PRODUCT QUICK-VIEW MODAL                                              -->
+    <!-- ===================================================================== -->
+    <div id="product-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-stone-200 max-h-[90vh] overflow-y-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2">
+                <div class="bg-sand relative min-h-[260px]">
+                    <img id="modal-prod-img" src="" alt="" class="w-full h-full object-cover">
+                    <span id="modal-prod-cat" class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-forest text-xs font-bold"></span>
+                </div>
+                <div class="p-6 flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 id="modal-prod-name" class="text-xl font-extrabold text-ink leading-snug"></h3>
+                            <button type="button" onclick="closeModal('product-modal')" aria-label="Close"
+                                class="p-1.5 rounded-xl text-stone-400 hover:bg-sand hover:text-ink">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-3 mt-2">
+                            <span id="modal-prod-price" class="text-2xl font-extrabold text-forest"></span>
+                            <span id="modal-prod-rating" class="text-xs font-bold px-2.5 py-1 rounded-full bg-terracotta-soft text-terracotta-dark"></span>
+                        </div>
+                        <p id="modal-prod-desc" class="text-sm text-stone-600 leading-relaxed mt-4"></p>
+
+                        <div class="mt-4 pt-4 border-t border-stone-100">
+                            <p class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">Key Specifications</p>
+                            <ul id="modal-prod-specs" class="space-y-1.5 text-xs text-stone-700"></ul>
+                        </div>
+                    </div>
+
+                    <button id="modal-add-cart-btn" type="button"
+                        class="w-full py-3.5 rounded-2xl bg-forest hover:bg-forest-dark text-white text-sm font-bold shadow-sm transition-all active:scale-95">
+                        Add to Shopping Bag
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- CHECKOUT MODAL (VALIDATED ORDER FORM)                                 -->
+    <!-- ===================================================================== -->
+    <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-stone-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-stone-200 mb-5">
+                <div>
+                    <h3 class="text-xl font-extrabold text-ink">Express Checkout</h3>
+                    <p id="checkout-summary-line" class="text-xs text-stone-500 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeModal('checkout-modal')" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-sand text-ink">Close</button>
+            </div>
+
+            <form id="checkout-form" novalidate class="space-y-4">
+                <div>
+                    <label for="chk-name" class="block text-xs font-bold text-stone-700 mb-1">Full Name *</label>
+                    <input type="text" id="chk-name" placeholder="Anwesha Mondal"
+                        class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-stone-300 text-sm focus:bg-white focus:outline-none focus:border-forest">
+                </div>
+                <div>
+                    <label for="chk-email" class="block text-xs font-bold text-stone-700 mb-1">Email for Receipt *</label>
+                    <input type="email" id="chk-email" placeholder="you@example.com"
+                        class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-stone-300 text-sm focus:bg-white focus:outline-none focus:border-forest">
+                </div>
+                <div>
+                    <label for="chk-address" class="block text-xs font-bold text-stone-700 mb-1">Shipping Address *</label>
+                    <input type="text" id="chk-address" placeholder="Street, City, Postal Code"
+                        class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-stone-300 text-sm focus:bg-white focus:outline-none focus:border-forest">
+                </div>
+                <button type="submit"
+                    class="w-full py-3.5 rounded-2xl bg-terracotta hover:bg-terracotta-dark text-white text-sm font-bold shadow-md transition-all active:scale-95">
+                    Place Order
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JOURNAL ARTICLE READER MODAL                                          -->
+    <!-- ===================================================================== -->
+    <div id="article-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-stone-200 max-h-[88vh] overflow-y-auto">
+            <img id="article-modal-img" src="" alt="" class="w-full h-56 object-cover bg-sand">
+            <div class="p-6 sm:p-8 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="article-modal-tag" class="text-xs font-bold uppercase tracking-wider text-terracotta"></span>
+                    <button type="button" onclick="closeModal('article-modal')" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-sand text-ink">Close</button>
+                </div>
+                <h3 id="article-modal-title" class="text-2xl font-extrabold text-ink leading-snug"></h3>
+                <p id="article-modal-body" class="text-sm sm:text-base text-stone-600 leading-relaxed whitespace-pre-line"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LIVE PERFORMANCE & CROSS-BROWSER DIAGNOSTICS MODAL (STEPS 2 & 3)      -->
+    <!-- ===================================================================== -->
+    <div id="audit-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-stone-200 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-stone-200 mb-5">
+                <div>
+                    <h3 class="text-xl font-extrabold text-ink">Live Performance &amp; Browser Audit</h3>
+                    <p class="text-xs text-stone-500 mt-0.5">Real-time browser telemetry &amp; feature support check</p>
+                </div>
+                <button type="button" onclick="closeModal('audit-modal')" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-sand text-ink">Close</button>
+            </div>
+
+            <div id="audit-content" class="space-y-4 text-sm">
+                <!-- Populated dynamically via Performance & CSS.supports APIs -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification Container (No alert() used) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: CATALOG, CART, JOURNAL, LAZY-LOADING & PERFORMANCE AUDIT  -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. PRODUCT & JOURNAL DATA
+        // =========================================================================
+        const PRODUCTS = [
+            {
+                id: 1,
+                name: 'Aero One ANC Headphones',
+                category: 'Audio',
+                price: 289,
+                rating: 4.9,
+                badge: 'Bestseller',
+                image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=75',
+                desc: 'Adaptive active noise cancellation paired with brushed aluminum earcups and 42-hour battery endurance.',
+                specs: ['42h Wireless Playback', 'Hybrid Active Noise Cancellation', 'USB-C Lossless Audio', '258g Featherweight Frame']
+            },
+            {
+                id: 2,
+                name: 'Tactile Pro Mechanical Keyboard',
+                category: 'Workspace',
+                price: 165,
+                rating: 4.8,
+                badge: 'New',
+                image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=700&q=75',
+                desc: 'CNC-machined anodized chassis with hot-swappable low-profile tactile switches and multi-device Bluetooth 5.3.',
+                specs: ['Hot-Swappable Switches', 'Tri-Mode Wireless + USB-C', 'Mac & Windows Keycaps', 'Gasket Acoustic Mount']
+            },
+            {
+                id: 3,
+                name: 'Lumina Architectural Desk Lamp',
+                category: 'Smart Home',
+                price: 118,
+                rating: 4.7,
+                badge: '',
+                image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=75',
+                desc: 'Precision-engineered aluminum task light with stepless color temperature dimming (2700K–5500K) and eye-care CRI 97+.',
+                specs: ['CRI 97+ Natural Light', 'Touch Dimmer Bar', '2700K–5500K Tunable', '50,000h LED Lifespan']
+            },
+            {
+                id: 4,
+                name: 'Chronos Minimalist Smart Watch',
+                category: 'Wearables',
+                price: 245,
+                rating: 4.9,
+                badge: 'Top Rated',
+                image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=75',
+                desc: 'Sapphire crystal glass meets continuous heart-rate, sleep recovery tracking, and 10-day standby autonomy.',
+                specs: ['Sapphire Glass Display', '10-Day Battery Life', '5ATM Water Resistance', 'Titanium Matte Bezel']
+            },
+            {
+                id: 5,
+                name: 'Solis Acoustic Bookshelf Speaker',
+                category: 'Audio',
+                price: 340,
+                rating: 4.8,
+                badge: 'Studio Pick',
+                image: 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=700&q=75',
+                desc: 'Warm woven acoustic fabric and dual Class-D amplifiers deliver room-filling clarity with AirPlay 2 and optical input.',
+                specs: ['80W Dual Class-D Amp', 'AirPlay 2 & Bluetooth 5.3', 'Acoustic Linen Grille', 'Room EQ Calibration']
+            },
+            {
+                id: 6,
+                name: 'Monolith Walnut Laptop Stand',
+                category: 'Workspace',
+                price: 78,
+                rating: 4.6,
+                badge: '',
+                image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=700&q=75',
+                desc: 'Sustainably harvested American walnut paired with aerospace-grade aluminum to elevate your screen to ergonomic eye level.',
+                specs: ['Fits 13"–17" Laptops', 'Solid Walnut + Aluminum', 'Silicone Anti-Slip Pads', 'Passive Airflow Cooling']
+            },
+            {
+                id: 7,
+                name: 'Aura Smart Ambient Diffuser',
+                category: 'Smart Home',
+                price: 92,
+                rating: 4.7,
+                badge: 'Eco',
+                image: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=700&q=75',
+                desc: 'Matte ceramic ultrasonic aroma diffuser with whisper-quiet operation and programmable focus/sleep schedules.',
+                specs: ['Hand-Finished Ceramic', 'Ultra-Quiet < 22dB', 'Auto Shut-Off Sensor', 'Warm Candlelight Mode']
+            },
+            {
+                id: 8,
+                name: 'Pulse Pro Wireless Earbuds',
+                category: 'Wearables',
+                price: 179,
+                rating: 4.8,
+                badge: '',
+                image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=700&q=75',
+                desc: 'Pocket-sized acoustic precision with spatial audio, transparency mode, and Qi wireless charging pebble case.',
+                specs: ['30h Total Case Battery', 'IPX5 Sweat Resistant', 'Dual Beamforming Mics', 'Qi Wireless Charging']
+            }
+        ];
+
+        const ARTICLES = [
+            {
+                id: 1,
+                tag: 'Web Performance',
+                readTime: '3 min read',
+                title: 'Why Lazy Loading & Zero-Bloat UI Feel Instant',
+                image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=75',
+                excerpt: 'Deferring offscreen images and batching DOM updates cuts load times dramatically on mobile networks.',
+                body: 'Fast web applications start by prioritizing what users actually see first. By combining native loading="lazy" attributes with IntersectionObserver fade transitions, below-the-fold product photography never competes with critical above-the-fold rendering.\n\nAt the JavaScript layer, debouncing live search queries and appending cards via DocumentFragment keeps frames smooth across desktop and budget mobile devices alike.'
+            },
+            {
+                id: 2,
+                tag: 'Workspace Design',
+                readTime: '4 min read',
+                title: 'Lighting, Acoustics & Calm Productivity at Home',
+                image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=700&q=75',
+                excerpt: 'How CRI 97+ warm lighting and tactile materials reduce visual fatigue during long creative sessions.',
+                body: 'A thoughtful desk setup shapes how you focus. Replacing harsh overhead glare with tunable warm-to-neutral task lighting (2700K to 5000K) reduces eye strain while natural walnut, matte ceramic, and brushed aluminum create a calmer sensory environment.\n\nPairing acoustic isolation headphones with ergonomic screen elevation turns any small corner into a focused studio.'
+            },
+            {
+                id: 3,
+                tag: 'Cross-Browser Craft',
+                readTime: '3 min read',
+                title: 'Designing Layouts That Shine on Every Browser',
+                image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=700&q=75',
+                excerpt: 'Practical techniques using @supports, vendor prefixes, and fluid CSS Grids for Safari, Firefox, and Chrome.',
+                body: 'True production readiness means graceful behavior everywhere—not just on one developer laptop. Using @supports feature queries ensures translucent frosted headers fall back cleanly if a browser disables backdrop-filter.\n\nSimilarly, respecting prefers-reduced-motion media queries and ensuring 44px touch targets guarantees comfortable accessibility on iOS Safari, Android Chrome, and desktop Firefox.'
+            }
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION STATE WITH LOCALSTORAGE PERSISTENCE
+        // =========================================================================
+        const STORAGE_CART_KEY = 'velora_capstone_cart_v1';
+        const STORAGE_WISH_KEY = 'velora_capstone_wish_v1';
+
+        let cart = [];
+        let wishlist = [];
+        let activeCategory = 'All';
+        let promoApplied = false;
+
+        try {
+            cart = JSON.parse(localStorage.getItem(STORAGE_CART_KEY) || '[]');
+            wishlist = JSON.parse(localStorage.getItem(STORAGE_WISH_KEY) || '[]');
+        } catch (err) {
+            cart = [];
+            wishlist = [];
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
+                localStorage.setItem(STORAGE_WISH_KEY, JSON.stringify(wishlist));
+            } catch (err) {}
+        }
+
+        // =========================================================================
+        // 3. UTILITIES: TOAST, DEBOUNCE, SAFE CLIPBOARD COPY
+        // =========================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'error'
+                ? 'bg-rose-700 text-white'
+                : 'bg-forest text-white border border-white/15';
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${bg}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // Debounce helper to reduce unnecessary DOM re-renders while typing
+        function debounce(fn, delay = 180) {
+            let timer;
+            return function (...args) {
+                clearTimeout(timer);
+                timer = setTimeout(() => fn.apply(this, args), delay);
+            };
+        }
+
+        function copyPromoCode() {
+            try {
+                const temp = document.createElement('textarea');
+                temp.value = 'SAVE10';
+                temp.style.position = 'fixed';
+                temp.style.opacity = '0';
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+                showToast('Promo code SAVE10 copied to clipboard!');
+            } catch (err) {
+                showToast('Use code SAVE10 at checkout!');
+            }
+        }
+
+        // =========================================================================
+        // 4. INTERSECTION OBSERVER FOR LAZY IMAGE REVEAL (STEP 2 OPTIMIZATION)
+        // =========================================================================
+        let lazyObserver = null;
+        if ('IntersectionObserver' in window) {
+            lazyObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        if (img.complete) {
+                            img.classList.add('loaded');
+                        } else {
+                            img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+                            img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
+                        }
+                        observer.unobserve(img);
+                    }
+                });
+            }, { rootMargin: '80px 0px' });
+        }
+
+        function observeLazyImages(scope = document) {
+            scope.querySelectorAll('.lazy-img').forEach(img => {
+                if (lazyObserver) {
+                    lazyObserver.observe(img);
+                } else {
+                    img.classList.add('loaded');
+                }
+            });
+        }
+
+        // =========================================================================
+        // 5. DYNAMIC PRODUCT CATALOG RENDERING (BATCH DOCUMENTFRAGMENT)
+        // =========================================================================
+        function renderCatalog() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const maxPrice = Number(document.getElementById('price-slider').value);
+            const sortBy = document.getElementById('sort-select').value;
+            document.getElementById('price-slider-label').textContent = `$${maxPrice}`;
+
+            let filtered = PRODUCTS.filter(p => {
+                const matchesCat = activeCategory === 'All'
+                    ? true
+                    : activeCategory === 'Wishlist'
+                        ? wishlist.includes(p.id)
+                        : p.category === activeCategory;
+                const matchesPrice = p.price <= maxPrice;
+                const matchesSearch = !query || p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+                return matchesCat && matchesPrice && matchesSearch;
+            });
+
+            if (sortBy === 'rating-desc') filtered.sort((a, b) => b.rating - a.rating);
+            if (sortBy === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+            if (sortBy === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+
+            const grid = document.getElementById('product-grid');
+            const countEl = document.getElementById('catalog-result-count');
+            countEl.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'product' : 'products'}`;
+
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl border border-dashed border-stone-300 p-12 text-center space-y-3">
+                        <p class="text-base font-bold text-ink">No matching products found</p>
+                        <p class="text-sm text-stone-500">Try clearing your search filter or expanding your maximum price.</p>
+                        <button type="button" onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-forest text-white text-xs font-bold">Reset Filters</button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Use DocumentFragment to perform a single reflow/repaint
+            const fragment = document.createDocumentFragment();
+
+            filtered.forEach(p => {
+                const isSaved = wishlist.includes(p.id);
+                const card = document.createElement('article');
+                card.className = 'group bg-white rounded-3xl border border-stone-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-stone-900/5 transition-all duration-300 flex flex-col';
+
+                card.innerHTML = `
+                    <div class="relative bg-sand aspect-[4/3] overflow-hidden">
+                        <img src="${p.image}" alt="${p.name}" loading="lazy" decoding="async"
+                            onerror="this.onerror=null; this.src='https://placehold.co/600x450/EFECE6/0F3D3E?text=${encodeURIComponent(p.name)}';"
+                            class="lazy-img w-full h-full object-cover group-hover:scale-105 cursor-pointer"
+                            onclick="openProductModal(${p.id})">
+                        ${p.badge ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-forest text-[11px] font-bold shadow-sm">${p.badge}</span>` : ''}
+                        <button type="button" onclick="toggleWishlist(${p.id})" aria-label="Toggle Wishlist"
+                            class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white shadow-sm flex items-center justify-center transition-transform active:scale-90 ${isSaved ? 'text-terracotta' : 'text-stone-400 hover:text-terracotta'}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="p-5 flex-grow flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] font-bold">
+                                <span class="text-terracotta uppercase tracking-wider">${p.category}</span>
+                                <span class="text-stone-600">★ ${p.rating}</span>
+                            </div>
+                            <h3 onclick="openProductModal(${p.id})" class="text-base font-bold text-ink mt-1.5 cursor-pointer hover:text-forest transition-colors line-clamp-1">
+                                ${p.name}
+                            </h3>
+                            <p class="text-xs text-stone-500 mt-1 line-clamp-2 leading-relaxed">${p.desc}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                            <span class="text-lg font-extrabold text-forest">$${p.price}</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="openProductModal(${p.id})"
+                                    class="px-3 py-2 rounded-xl bg-ivory hover:bg-sand text-ink text-xs font-semibold transition-colors">
+                                    Details
+                                </button>
+                                <button type="button" onclick="addToCart(${p.id})"
+                                    class="px-3.5 py-2 rounded-xl bg-forest hover:bg-forest-dark text-white text-xs font-semibold transition-all active:scale-95">
+                                    + Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                fragment.appendChild(card);
+            });
+
+            grid.appendChild(fragment);
+            observeLazyImages(grid);
+        }
+
+        function selectCategory(category) {
+            activeCategory = category;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                const isActive = btn.dataset.category === category;
+                if (isActive) {
+                    btn.className = 'cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-forest text-white shadow-sm transition-all';
+                } else if (btn.dataset.category === 'Wishlist') {
+                    btn.className = 'cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-terracotta-soft text-terracotta-dark hover:bg-terracotta hover:text-white transition-all';
+                } else {
+                    btn.className = 'cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-ivory text-stone-600 hover:bg-sand transition-all';
+                }
+            });
+            renderCatalog();
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('price-slider').value = 500;
+            document.getElementById('sort-select').value = 'featured';
+            selectCategory('All');
+        }
+
+        // =========================================================================
+        // 6. WISHLIST & SHOPPING CART LOGIC
+        // =========================================================================
+        function updateBadges() {
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-count-badge').textContent = totalQty;
+
+            const wishBadge = document.getElementById('wishlist-count-badge');
+            wishBadge.textContent = wishlist.length;
+            wishBadge.classList.toggle('hidden', wishlist.length === 0);
+        }
+
+        function toggleWishlist(productId) {
+            if (wishlist.includes(productId)) {
+                wishlist = wishlist.filter(id => id !== productId);
+                showToast('Removed from saved wishlist.');
+            } else {
+                wishlist.push(productId);
+                showToast('Saved to your wishlist!');
+            }
+            persistState();
+            updateBadges();
+            renderCatalog();
+        }
+
+        function addToCart(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: productId, qty: 1 });
+            }
+
+            persistState();
+            updateBadges();
+            renderCartDrawer();
+            showToast(`Added "${product.name}" to your bag.`);
+        }
+
+        function updateCartQty(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+            persistState();
+            updateBadges();
+            renderCartDrawer();
+        }
+
+        function calculateCartTotals() {
+            const subtotal = cart.reduce((sum, entry) => {
+                const prod = PRODUCTS.find(p => p.id === entry.id);
+                return sum + (prod ? prod.price * entry.qty : 0);
+            }, 0);
+            const discount = promoApplied ? subtotal * 0.10 : 0;
+            const afterDiscount = subtotal - discount;
+            const shipping = subtotal === 0 || afterDiscount >= 150 ? 0 : 12;
+            const total = afterDiscount + shipping;
+            return { subtotal, discount, shipping, total };
+        }
+
+        function renderCartDrawer() {
+            const container = document.getElementById('cart-items-container');
+            const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+            document.getElementById('cart-drawer-subtitle').textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'items'} selected`;
+
+            const { subtotal, discount, shipping, total } = calculateCartTotals();
+
+            document.getElementById('cart-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('cart-discount-row').classList.toggle('hidden', !promoApplied || subtotal === 0);
+            document.getElementById('cart-discount-val').textContent = `-$${discount.toFixed(2)}`;
+            document.getElementById('cart-shipping').textContent = shipping === 0 ? 'Free' : `$${shipping.toFixed(2)}`;
+            document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+            document.getElementById('checkout-btn').disabled = cart.length === 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-sand flex items-center justify-center text-forest">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                            </svg>
+                        </div>
+                        <p class="text-sm font-bold text-ink">Your shopping bag is empty</p>
+                        <p class="text-xs text-stone-500 max-w-xs">Explore our curated studio tech and workspace tools to add items.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            cart.forEach(entry => {
+                const prod = PRODUCTS.find(p => p.id === entry.id);
+                if (!prod) return;
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3.5 p-3 rounded-2xl bg-ivory border border-stone-200/80';
+                row.innerHTML = `
+                    <img src="${prod.image}" alt="${prod.name}"
+                        onerror="this.onerror=null; this.src='https://placehold.co/120x120/0F3D3E/F8F7F4?text=Item';"
+                        class="w-16 h-16 rounded-xl object-cover shrink-0 bg-sand">
+                    <div class="flex-grow min-w-0">
+                        <h4 class="text-sm font-bold text-ink truncate">${prod.name}</h4>
+                        <p class="text-xs font-bold text-forest mt-0.5">$${prod.price.toFixed(2)}</p>
+                        <div class="flex items-center gap-2 mt-2">
+                            <button type="button" onclick="updateCartQty(${prod.id}, -1)" class="w-6 h-6 rounded-lg bg-white border border-stone-300 text-ink font-bold text-xs hover:bg-sand">−</button>
+                            <span class="text-xs font-bold w-5 text-center">${entry.qty}</span>
+                            <button type="button" onclick="updateCartQty(${prod.id}, 1)" class="w-6 h-6 rounded-lg bg-white border border-stone-300 text-ink font-bold text-xs hover:bg-sand">+</button>
+                        </div>
+                    </div>
+                    <p class="text-sm font-extrabold text-ink shrink-0">$${(prod.price * entry.qty).toFixed(2)}</p>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function applyPromoCode() {
+            const code = document.getElementById('promo-input').value.trim().toUpperCase();
+            if (code === 'SAVE10') {
+                promoApplied = true;
+                renderCartDrawer();
+                showToast('10% discount (SAVE10) applied!');
+            } else {
+                showToast('Invalid code. Try SAVE10 for 10% off.', 'error');
+            }
+        }
+
+        function openCartDrawer() {
+            renderCartDrawer();
+            document.getElementById('cart-backdrop').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCartDrawer() {
+            document.getElementById('cart-backdrop').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // =========================================================================
+        // 7. MODALS: PRODUCT QUICK-VIEW, CHECKOUT, JOURNAL & AUDIT
+        // =========================================================================
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function openProductModal(productId) {
+            const p = PRODUCTS.find(item => item.id === productId);
+            if (!p) return;
+
+            const imgEl = document.getElementById('modal-prod-img');
+            imgEl.src = p.image;
+            imgEl.alt = p.name;
+            imgEl.onerror = function () {
+                this.onerror = null;
+                this.src = `https://placehold.co/600x450/0F3D3E/F8F7F4?text=${encodeURIComponent(p.name)}`;
+            };
+
+            document.getElementById('modal-prod-cat').textContent = p.category;
+            document.getElementById('modal-prod-name').textContent = p.name;
+            document.getElementById('modal-prod-price').textContent = `$${p.price.toFixed(2)}`;
+            document.getElementById('modal-prod-rating').textContent = `★ ${p.rating} Verified`;
+            document.getElementById('modal-prod-desc').textContent = p.desc;
+
+            const specsList = document.getElementById('modal-prod-specs');
+            specsList.innerHTML = p.specs.map(s => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span><span>${s}</span></li>`).join('');
+
+            const addBtn = document.getElementById('modal-add-cart-btn');
+            addBtn.onclick = () => {
+                addToCart(p.id);
+                closeModal('product-modal');
+            };
+
+            document.getElementById('product-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function openCheckoutModal() {
+            const { total } = calculateCartTotals();
+            const count = cart.reduce((s, i) => s + i.qty, 0);
+            document.getElementById('checkout-summary-line').textContent = `${count} items • Order Total: $${total.toFixed(2)}`;
+            closeCartDrawer();
+            document.getElementById('checkout-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Render Editorial Journal Cards
+        function renderJournal() {
+            const grid = document.getElementById('journal-grid');
+            const frag = document.createDocumentFragment();
+
+            ARTICLES.forEach(art => {
+                const card = document.createElement('article');
+                card.className = 'group bg-white rounded-3xl border border-stone-200/90 overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer flex flex-col';
+                card.onclick = () => openArticleModal(art.id);
+
+                card.innerHTML = `
+                    <div class="aspect-[16/10] bg-sand overflow-hidden">
+                        <img src="${art.image}" alt="${art.title}" loading="lazy" decoding="async"
+                            onerror="this.onerror=null; this.src='https://placehold.co/700x440/0F3D3E/F8F7F4?text=VELORA+Journal';"
+                            class="lazy-img w-full h-full object-cover group-hover:scale-105">
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col justify-between space-y-3">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] font-bold">
+                                <span class="text-terracotta uppercase tracking-wider">${art.tag}</span>
+                                <span class="text-stone-400">${art.readTime}</span>
+                            </div>
+                            <h3 class="text-lg font-extrabold text-ink mt-2 group-hover:text-forest transition-colors leading-snug">${art.title}</h3>
+                            <p class="text-xs text-stone-600 mt-2 leading-relaxed">${art.excerpt}</p>
+                        </div>
+                        <span class="text-xs font-bold text-forest inline-flex items-center gap-1 pt-2">Read Article &rarr;</span>
+                    </div>
+                `;
+                frag.appendChild(card);
+            });
+
+            grid.appendChild(frag);
+            observeLazyImages(grid);
+        }
+
+        function openArticleModal(id) {
+            const art = ARTICLES.find(a => a.id === id);
+            if (!art) return;
+
+            const img = document.getElementById('article-modal-img');
+            img.src = art.image;
+            img.onerror = function () {
+                this.onerror = null;
+                this.src = 'https://placehold.co/800x400/0F3D3E/F8F7F4?text=VELORA+Journal';
+            };
+            document.getElementById('article-modal-tag').textContent = `${art.tag} • ${art.readTime}`;
+            document.getElementById('article-modal-title').textContent = art.title;
+            document.getElementById('article-modal-body').textContent = art.body;
+
+            document.getElementById('article-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // =========================================================================
+        // 8. LIVE PERFORMANCE & CROSS-BROWSER COMPATIBILITY DIAGNOSTICS
+        // =========================================================================
+        function measureLoadTime() {
+            try {
+                const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+                if (nav && nav.domContentLoadedEventEnd > 0) {
+                    return Math.round(nav.domContentLoadedEventEnd);
+                }
+                return Math.max(12, Math.round(performance.now()));
+            } catch (err) {
+                return 45;
+            }
+        }
+
+        function openAuditModal() {
+            const loadMs = measureLoadTime();
+            const lazyImgsCount = document.querySelectorAll('img[loading="lazy"]').length;
+            const supportsGrid = window.CSS && CSS.supports('display', 'grid');
+            const supportsFlex = window.CSS && CSS.supports('display', 'flex');
+            const supportsBackdrop = window.CSS && (CSS.supports('backdrop-filter', 'blur(8px)') || CSS.supports('-webkit-backdrop-filter', 'blur(8px)'));
+            const supportsObserver = 'IntersectionObserver' in window;
+            const supportsLocalStorage = (function () {
+                try { localStorage.setItem('__test', '1'); localStorage.removeItem('__test'); return true; } catch (e) { return false; }
+            })();
+
+            const viewportType = window.innerWidth < 640 ? 'Mobile' : window.innerWidth < 1024 ? 'Tablet' : 'Desktop';
+
+            const badge = (ok) => ok
+                ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Supported</span>'
+                : '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Fallback Active</span>';
+
+            document.getElementById('audit-content').innerHTML = `
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-4 rounded-2xl bg-forest-soft border border-forest/15">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-forest">DOM Ready Time</p>
+                        <p class="text-2xl font-extrabold text-forest mt-1">${loadMs} ms</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-terracotta-soft border border-terracotta/20">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-terracotta-dark">Lazy-Loaded Images</p>
+                        <p class="text-2xl font-extrabold text-terracotta-dark mt-1">${lazyImgsCount} Active</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-ivory border border-stone-200 space-y-2.5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-stone-500">Cross-Browser Feature Detection</p>
+                    <div class="flex items-center justify-between"><span>CSS Grid Layout</span>${badge(supportsGrid)}</div>
+                    <div class="flex items-center justify-between"><span>Flexbox Navigation</span>${badge(supportsFlex)}</div>
+                    <div class="flex items-center justify-between"><span>Backdrop Blur (-webkit / std)</span>${badge(supportsBackdrop)}</div>
+                    <div class="flex items-center justify-between"><span>IntersectionObserver API</span>${badge(supportsObserver)}</div>
+                    <div class="flex items-center justify-between"><span>LocalStorage Persistence</span>${badge(supportsLocalStorage)}</div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-ivory border border-stone-200 flex items-center justify-between text-xs">
+                    <span class="font-semibold text-stone-600">Current Viewport Detected</span>
+                    <span class="font-extrabold text-forest">${viewportType} (${window.innerWidth} × ${window.innerHeight}px)</span>
+                </div>
+            `;
+
+            document.getElementById('audit-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // =========================================================================
+        // 9. EVENT LISTENERS & FORM VALIDATION
+        // =========================================================================
+        document.getElementById('cart-open-btn').addEventListener('click', openCartDrawer);
+        document.getElementById('cart-backdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'cart-backdrop') closeCartDrawer();
+        });
+
+        document.getElementById('wishlist-toggle-btn').addEventListener('click', () => {
+            selectCategory(activeCategory === 'Wishlist' ? 'All' : 'Wishlist');
+            document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        document.getElementById('search-input').addEventListener('input', debounce(renderCatalog, 180));
+        document.getElementById('price-slider').addEventListener('input', renderCatalog);
+        document.getElementById('sort-select').addEventListener('change', renderCatalog);
+
+        document.querySelectorAll('.cat-pill').forEach(btn => {
+            btn.addEventListener('click', () => selectCategory(btn.dataset.category));
+        });
+
+        // Mobile Navigation Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const iconOpen = document.getElementById('menu-icon-open');
+        const iconClose = document.getElementById('menu-icon-close');
+
+        function toggleMobileMenu() {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden', !isHidden);
+            mobileMenu.classList.toggle('flex', isHidden);
+            iconOpen.classList.toggle('hidden', isHidden);
+            iconClose.classList.toggle('hidden', !isHidden);
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (!mobileMenu.classList.contains('hidden')) toggleMobileMenu();
+            });
+        });
+
+        // Validated Checkout Form
+        document.getElementById('checkout-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const name = document.getElementById('chk-name').value.trim();
+            const email = document.getElementById('chk-email').value.trim();
+            const address = document.getElementById('chk-address').value.trim();
+            const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+            if (name.length < 2) { showToast('Please enter your full name.', 'error'); return; }
+            if (!emailRe.test(email)) { showToast('Please enter a valid email address.', 'error'); return; }
+            if (address.length < 6) { showToast('Please provide a valid shipping address.', 'error'); return; }
+
+            cart = [];
+            promoApplied = false;
+            persistState();
+            updateBadges();
+            renderCartDrawer();
+            this.reset();
+            closeModal('checkout-modal');
+            showToast(`Order confirmed for ${name}! Receipt sent to ${email}.`);
+        });
+
+        // Validated Newsletter Form
+        document.getElementById('newsletter-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('newsletter-email').value.trim();
+            const feedback = document.getElementById('newsletter-feedback');
+            const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+            if (!emailRe.test(email)) {
+                feedback.textContent = 'Please enter a valid email address.';
+                feedback.className = 'text-xs font-semibold min-h-[16px] text-rose-700';
+                return;
+            }
+
+            feedback.textContent = `Subscribed ${email} — welcome to VELORA Dispatch!`;
+            feedback.className = 'text-xs font-semibold min-h-[16px] text-forest';
+            this.reset();
+            showToast('Successfully subscribed to VELORA Dispatch!');
+        });
+
+        // Close modals on backdrop click or Escape key
+        ['product-modal', 'checkout-modal', 'article-modal', 'audit-modal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', (e) => {
+                if (e.target.id === id) closeModal(id);
+            });
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeCartDrawer();
+                ['product-modal', 'checkout-modal', 'article-modal', 'audit-modal'].forEach(closeModal);
+            }
+        });
+
+        // =========================================================================
+        // 10. INITIALIZE APPLICATION ON LOAD
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateBadges();
+            renderCatalog();
+            renderJournal();
+            observeLazyImages(document);
+
+            // Display real measured load time in hero metrics
+            setTimeout(() => {
+                document.getElementById('hero-load-metric').textContent = `${measureLoadTime()} ms`;
+            }, 60);
+        });
+    </script>
+</body>
+
+</html>
